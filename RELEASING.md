@@ -37,7 +37,8 @@ Nothing in this list has been done by the workflows or by whoever wrote them.
 
 1. Merge pull requests with their changesets. The pull request
    "Version packages" collects them.
-2. Read its changelogs, then merge it.
+2. Read its changelogs, then merge it. The release workflow starts its checks;
+   if they do not show up, close the pull request and open it again.
 3. Approve the environment `release`: once for npm, once for the PHP package
    and once for the server image.
 4. Look at the release on GitHub, and install a package in an empty project.

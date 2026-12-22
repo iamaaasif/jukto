@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 port="${JUKTO_TEST_PORT:-18787}"
 export JUKTO_TOKEN="test-token-$$"
-JUKTO_PORT="$port" JUKTO_REQUESTS_PER_MINUTE=1000000 node --import ./tools/alias.mjs packages/server/src/cli.ts &
+JUKTO_PORT="$port" node --import ./tools/alias.mjs packages/server/src/cli.ts &
 server=$!
 work="$(mktemp -d)"
 trap 'kill "$server" 2>/dev/null || true; rm -rf "$work"' EXIT

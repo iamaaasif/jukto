@@ -14,7 +14,10 @@ grep -q "without a token" <<<"$out"
 id="$(docker run -d --read-only --cap-drop=ALL --security-opt=no-new-privileges --memory=512m \
   -e JUKTO_TOKEN=secret -p 127.0.0.1::8787 "$image")"
 trap 'docker rm -f "$id" >/dev/null' EXIT
-[ "$(docker exec "$id" id -u)" != 0 ]
+uid="$(docker exec "$id" id -u)"
+[ "$uid" -gt 0 ]
+docker exec "$id" grep -q HarfBuzz THIRD_PARTY_NOTICES.md
+docker exec "$id" test -s LICENSE
 url="http://$(docker port "$id" 8787/tcp | head -1)"
 for _ in $(seq 50); do curl -fs "$url/healthz" >/dev/null 2>&1 && break; sleep 0.1; done
 curl -fsS "$url/healthz" | grep -q '"ok"'

@@ -78,6 +78,10 @@ Jukto::configure([
 ]);
 ```
 
+Call it once, before the first document. dompdf remembers fonts and the widths
+of words until the process ends, so another file needs another family name. A
+font given here replaces one of the same name that dompdf already knows.
+
 Many Bangla fonts have no Latin letters. Name both families in your CSS:
 `font-family: Bangla, Latin`.
 

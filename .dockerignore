@@ -1,5 +1,7 @@
 *
+!LICENSE
 !packages/core/package.json
+!packages/core/THIRD_PARTY_NOTICES.md
 !packages/core/dist
 packages/core/dist/types
 !packages/server/package.json

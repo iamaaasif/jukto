@@ -107,8 +107,10 @@ other direction, say so with `direction`. `R2L` is not needed.
 <!-- snippet: jspdf -->
 
 ```js
-jukto.registerFont('Arabic', await readFile('NotoNaskhArabic-Regular.ttf'));
-doc.addJuktoFont(['Arabic', 'Latin'], 'Arabic').setFont('Arabic');
+const file = await fetch('/fonts/NotoNaskhArabic-Regular.ttf');
+jukto.registerFont('Arabic', await file.arrayBuffer());
+jukto.registerFont('Latin', await (await fetch('/fonts/NotoSans-Regular.ttf')).arrayBuffer());
+doc.addJuktoFont(['Arabic', 'Latin'], 'Receipt').setFont('Receipt');
 doc.text('Jukto: شكرا لزيارتكم', 190, 100, { align: 'right', direction: 'rtl' });
 ```
 

@@ -6,7 +6,7 @@ The plan has a release for each milestone: 0.1 with pdf-lib, 0.2 with jsPDF, 0.3
 
 ## Decision
 
-All packages start together at 0.1.0. Changesets keeps their versions equal. Release commits and tags are made through GitHub's API, which signs them. Publishing uses npm's trusted publishing, in an environment that waits for the maintainer.
+All packages start together at 0.1.0. Changesets keeps their versions equal. Release commits are made through GitHub's API, which signs them. All checks run again for the commit that is published. Publishing uses npm's trusted publishing, in an environment that waits for the maintainer.
 
 Until 1.0, `@jukto/core` is a peer dependency with a caret range, so an adapter accepts patches of the same minor version only.
 

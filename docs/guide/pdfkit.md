@@ -61,8 +61,9 @@ the other direction, say so:
 <!-- snippet: pdfkit -->
 
 ```js
-doc.font('NotoNaskhArabic-Regular.ttf');
-doc.text('Jukto: شكرا لزيارتكم', { align: 'right', direction: 'rtl' });
+jukto.registerFont('Arabic', await readFile('NotoNaskhArabic-Regular.ttf'));
+jukto.registerFont('Latin', await readFile('NotoSans-Regular.ttf'));
+doc.font(['Arabic', 'Latin']).text('Jukto: شكرا لزيارتكم', { align: 'right', direction: 'rtl' });
 ```
 
 ## Limits

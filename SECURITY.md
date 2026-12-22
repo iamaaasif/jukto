@@ -25,9 +25,12 @@ Text and fonts are treated as untrusted input:
 - `@jukto/core` never opens files or network connections by itself and never
   uses `eval`. In browsers it fetches its own WebAssembly files, or the address you give as `wasm`.
 - `@jukto/server` listens on `127.0.0.1` only, unless told otherwise, and
-  refuses to listen anywhere else without a token. It limits body sizes, the
-  number of fonts and the rate of requests, keeps fonts in memory only, and
-  refuses requests that come from web pages.
+  refuses to listen anywhere else without a token. It limits the size of
+  requests and answers, what all of them hold in memory together, and the
+  number of fonts. If it is open to others without a token, it also limits the
+  rate of requests. Fonts stay in memory only, and requests that come from web
+  pages are refused.
+- A font that turns one character into a great many glyphs is refused.
 
 In PHP's FFI mode fonts are parsed by the system's HarfBuzz library, in the PHP
 process, without a sandbox. Use server mode when the fonts come from people you

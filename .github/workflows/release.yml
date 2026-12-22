@@ -22,6 +22,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # To start the checks of the pull request.
+      actions: write
     outputs:
       new: ${{ steps.new.outputs.version }}
     steps:
@@ -37,6 +39,11 @@ jobs:
           version-script: pnpm version-packages
           pr-title: Version packages
           commit-message: "chore: version packages"
+      - if: steps.changesets.outputs.has-changesets == 'true'
+        run: gh workflow run ci.yml --ref changeset-release/main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
       - id: new
         if: steps.changesets.outputs.has-changesets == 'false'
         run: |
@@ -48,8 +55,15 @@ jobs:
             *) echo "npm answers $status" >&2; exit 1 ;;
           esac
 
-  publish:
+  checks:
     needs: version
+    if: needs.version.outputs.new != ''
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    needs: [version, checks]
     if: needs.version.outputs.new != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -64,8 +78,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm test
-      # Commits and tags made through the API are signed by GitHub.
+      # Commits made through the API are signed by GitHub.
       - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           publish-script: pnpm release
@@ -85,10 +98,7 @@ jobs:
           subject-path: out/*
       # One tag and one release for all packages, PHP and the image.
       - run: |
-          node -e '
-            const text = require("node:fs").readFileSync("packages/core/CHANGELOG.md", "utf8");
-            console.log(text.split(/^## /m)[1].replace(/^.*\n/, "").trim());
-          ' > notes.md
+          node tools/release-notes.ts > notes.md
           gh release create "v$VERSION" out/* --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}

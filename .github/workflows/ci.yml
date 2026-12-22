@@ -4,12 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  # release.yml runs it for the commit it publishes, and starts it for the pull
+  # request it makes: GitHub starts nothing for those by itself.
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
