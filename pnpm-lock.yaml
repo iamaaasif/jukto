@@ -281,6 +281,12 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  packages/server:
+    dependencies:
+      '@jukto/core':
+        specifier: workspace:^
+        version: link:../core
+
 packages:
 
   '@babel/helper-string-parser@7.29.20':

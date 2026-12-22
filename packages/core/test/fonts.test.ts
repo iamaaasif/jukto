@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { fontBytes } from '../../../tests/support/fonts.ts';
 import { createJukto, type Jukto, JuktoFontError } from '../src/index.ts';
-import { patchTable, toCollection } from './sfnt-tools.ts';
+import { patchTable, readTrueType, toCollection } from './sfnt-tools.ts';
 
 let jukto: Jukto;
 beforeAll(async () => {
@@ -86,5 +86,68 @@ describe('registerFont', () => {
     expect(onWarning).toHaveBeenCalledOnce();
     expect(onWarning.mock.calls[0]?.[0]).toMatch(/preview/i);
     strict.dispose();
+  });
+});
+
+describe('removeFont', () => {
+  test('frees the name; documents that used the font can still be finished', async () => {
+    const own = await createJukto();
+    own.registerFont('a', fontBytes('Noto Sans Bengali'), { fallback: true });
+    const doc = own.createDocument();
+    const { layout } = doc.drawText('ক্ষ', 0, 0, { font: 'a', size: 10, fontKey: () => 'F' });
+    own.removeFont('a');
+    expect(own.getFont('a')).toBeUndefined();
+    expect(() => own.measure('ক', { font: 'a', size: 10 })).toThrow(expect.objectContaining({ code: 'FONT_UNKNOWN' }));
+    expect((await doc.finalize())[0]?.objects.length).toBeGreaterThan(3);
+    expect(() => doc.drawLayout(layout, 0, 0, { size: 10, fontKey: () => 'F' })).not.toThrow();
+    // The name is free, the shaping cache does not mix the two up, and the old
+    // font is no fallback any more.
+    own.registerFont('a', fontBytes('Hind Siliguri'));
+    const fresh = await createJukto();
+    fresh.registerFont('a', fontBytes('Hind Siliguri'));
+    const options = { font: 'a', size: 10 };
+    expect(own.shape('ক্ষ', options).width).toBe(fresh.shape('ক্ষ', options).width);
+    own.registerFont('latin', fontBytes('Inter'));
+    expect(own.shape('ক', { font: 'latin', size: 10 }).missing).toEqual([0x995]);
+    own.removeFont('unknown');
+    own.dispose();
+    fresh.dispose();
+  });
+
+  test('gives the memory back for other fonts', async () => {
+    const own = await createJukto();
+    const bytes = fontBytes('Noto Serif Bengali');
+    for (let i = 0; i < 5; i++) {
+      own.registerFont(`f${i}`, bytes);
+      own.removeFont(`f${i}`);
+    }
+    const before = own.memoryBytes;
+    for (let i = 0; i < 100; i++) {
+      own.registerFont(`g${i}`, bytes);
+      own.shape('ক্ষুদ্র', { font: `g${i}`, size: 10 });
+      own.removeFont(`g${i}`);
+    }
+    expect(own.memoryBytes).toBe(before);
+    own.dispose();
+  });
+});
+
+describe('subsetFont', () => {
+  test('gives a font file with only some glyphs, under their own IDs', async () => {
+    const own = await createJukto();
+    const bytes = fontBytes('Noto Sans Bengali');
+    own.registerFont('bn', bytes);
+    const small = await own.subsetFont('bn', [40, 41]);
+    expect(small.length).toBeLessThan(bytes.length / 5);
+    expect(readTrueType(small).advance(40)).toBe(readTrueType(bytes).advance(40));
+    await expect(own.subsetFont('none', [1])).rejects.toMatchObject({ code: 'FONT_UNKNOWN' });
+    await expect(own.subsetFont('bn', [-1])).rejects.toMatchObject({ code: 'BAD_OPTION' });
+    await expect(own.subsetFont('bn', [70000])).rejects.toMatchObject({ code: 'BAD_OPTION' });
+    own.registerFont(
+      'locked',
+      patchTable(bytes, 'OS/2', (v) => v.setUint16(8, 0x100)),
+    );
+    await expect(own.subsetFont('locked', [1])).rejects.toMatchObject({ code: 'FONT_EMBEDDING_RESTRICTED' });
+    own.dispose();
   });
 });

@@ -93,6 +93,44 @@ export class Jukto {
     return this.#fonts.get(name);
   }
 
+  /**
+   * Frees a font. Text that was already drawn with it stays, so documents can
+   * still be finished.
+   */
+  removeFont(name: string): void {
+    const font = this.#fonts.get(name);
+    if (!font) return;
+    this.#fonts.delete(name);
+    const fallback = this.#fallbacks.indexOf(font);
+    if (fallback >= 0) this.#fallbacks.splice(fallback, 1);
+    this.#shaper.forget(font);
+    font.close();
+  }
+
+  /**
+   * A font file with only the given glyphs, which keep their IDs. Documents do
+   * this themselves; it is here for PDF writers outside of JavaScript.
+   */
+  async subsetFont(name: string, glyphs: Iterable<number>): Promise<Uint8Array> {
+    const font = this.#fontsFor(name)[0] as Font;
+    if (!font.embedding.subsetting) {
+      throw new JuktoFontError('FONT_EMBEDDING_RESTRICTED', `The licence of font "${name}" does not allow subsetting`);
+    }
+    const ids = new Set(glyphs);
+    for (const id of ids) {
+      if (!Number.isInteger(id) || id < 0 || id >= font.glyphCount) {
+        throw new JuktoError('BAD_OPTION', `Font "${name}" has no glyph ${id}`);
+      }
+    }
+    await this.preload();
+    return (this.#loadedSubsetter as Subsetter).subset(font.bytes, font.index, ids, font.variable);
+  }
+
+  /** How much WebAssembly memory is in use, in bytes. It never shrinks. */
+  get memoryBytes(): number {
+    return this.#hb.memoryBytes + (this.#loadedSubsetter?.memoryBytes ?? 0);
+  }
+
   #fontsFor(font: string | readonly string[]): Font[] {
     const names = typeof font === 'string' ? [font] : font;
     if (!Array.isArray(names) || names.length === 0)

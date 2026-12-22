@@ -1,0 +1,32 @@
+{
+  "name": "@jukto/server",
+  "version": "0.0.0",
+  "description": "Text shaping and font subsetting over HTTP, for PDF writers without HarfBuzz.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "bin": {
+    "jukto-server": "./dist/cli.js"
+  },
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup && node ../../tools/build-types.mjs"
+  },
+  "dependencies": {
+    "@jukto/core": "workspace:^"
+  }
+}

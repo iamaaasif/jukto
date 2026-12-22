@@ -13,6 +13,7 @@ export class Shaper {
   readonly #hb: HarfBuzz;
   readonly #cache: LruCache<readonly Glyph[]>;
   readonly #ids = new Map<Font, number>();
+  #nextId = 0;
 
   constructor(hb: HarfBuzz, cacheSize: number) {
     this.#hb = hb;
@@ -25,8 +26,11 @@ export class Shaper {
     const from = joins ? Math.max(0, run.start - CONTEXT) : run.start;
     const to = joins ? Math.min(text.length, run.end + CONTEXT) : run.end;
     const slice = text.slice(from, to);
-    const id = this.#ids.get(run.font) ?? this.#ids.size;
-    this.#ids.set(run.font, id);
+    let id = this.#ids.get(run.font);
+    if (id === undefined) {
+      id = this.#nextId++;
+      this.#ids.set(run.font, id);
+    }
     const rtl = (run.level & 1) === 1;
     const settings = features.map((f) => f.tag + f.value).join(',');
     const key = [id, run.script, rtl ? 1 : 0, language, settings, run.start - from, to - run.end, slice].join('\u0001');
@@ -47,7 +51,13 @@ export class Shaper {
     return from === 0 ? glyphs : glyphs.map((g) => ({ ...g, cluster: g.cluster + from }));
   }
 
+  forget(font: Font): void {
+    this.#ids.delete(font);
+    this.#cache.clear();
+  }
+
   clear(): void {
+    this.#ids.clear();
     this.#cache.clear();
   }
 }

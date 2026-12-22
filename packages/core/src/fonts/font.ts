@@ -1,4 +1,4 @@
-import { JuktoFontError } from '../errors.ts';
+import { JuktoError, JuktoFontError } from '../errors.ts';
 import { cffCharset } from '../subset/cff.ts';
 import type { HarfBuzz, NativeFont } from '../wasm/harfbuzz.ts';
 
@@ -103,6 +103,7 @@ export class Font implements FontHandle {
   readonly #hb: HarfBuzz;
   readonly #coverage: Set<number>;
   readonly #advances = new Map<number, number>();
+  #closed = false;
 
   constructor(hb: HarfBuzz, name: string, bytes: Uint8Array, index: number) {
     checkContainer(name, bytes, index);
@@ -174,6 +175,7 @@ export class Font implements FontHandle {
   advance(gid: number): number {
     let value = this.#advances.get(gid);
     if (value === undefined) {
+      if (this.#closed) throw new JuktoError('FONT_UNKNOWN', `Font "${this.name}" was removed`);
       value = this.#hb.advance(this.native, gid);
       this.#advances.set(gid, value);
     }
@@ -181,6 +183,7 @@ export class Font implements FontHandle {
   }
 
   close(): void {
+    this.#closed = true;
     this.#hb.closeFont(this.native);
   }
 }

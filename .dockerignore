@@ -1,0 +1,7 @@
+*
+!packages/core/package.json
+!packages/core/dist
+packages/core/dist/types
+!packages/server/package.json
+!packages/server/dist
+packages/server/dist/types
