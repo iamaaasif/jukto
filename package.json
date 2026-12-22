@@ -1,0 +1,36 @@
+{
+  "name": "jukto-monorepo",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare:wasm": "node tools/copy-wasm.mjs",
+    "gen:unicode": "node tools/gen-unicode.mjs",
+    "build": "pnpm -r --workspace-concurrency=1 run build",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@cantoo/pdf-lib": "2.11.1",
+    "@napi-rs/canvas": "1.2.1",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "^0.28.2",
+    "fast-check": "5.0.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
+    "tsup": "9.0.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

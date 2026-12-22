@@ -1,0 +1,106 @@
+import type { FontHandle } from './fonts/font.ts';
+import type { Direction } from './itemize/itemize.ts';
+import type { Glyph } from './wasm/harfbuzz.ts';
+import type { WasmSource } from './wasm/source.ts';
+
+export interface JuktoOptions {
+  /** HarfBuzz shaping binary. Defaults to the file next to this package. */
+  wasm?: WasmSource;
+  /** HarfBuzz subsetting binary, loaded on the first `finalize()`. */
+  subsetWasm?: WasmSource;
+  /** How many shaped runs to remember. Default 2048; 0 turns the cache off. */
+  cacheSize?: number;
+  limits?: {
+    /** Largest font file accepted, in bytes. Default 30 MB. */
+    maxFontBytes?: number;
+    /** Longest text accepted by one call, in UTF-16 units. Default 1,000,000. */
+    maxTextLength?: number;
+  };
+  /** Receives notices that are not errors. Defaults to `console.warn`. */
+  onWarning?: (message: string) => void;
+}
+
+export interface RegisterFontOptions {
+  /** Which face of a `.ttc` collection to use. Default 0. */
+  index?: number;
+  /** Use this font for characters the requested fonts do not have. */
+  fallback?: boolean;
+}
+
+export interface ShapeOptions {
+  /** Primary font, then explicit fallbacks. */
+  font: string | readonly string[];
+  /** Size in points. */
+  size: number;
+  /** OpenType features by tag, for example `{ kern: false, ss01: true }`. */
+  features?: Readonly<Record<string, boolean | number>>;
+  /** BCP 47 language, for example `bn`, `hi` or `ar`. */
+  language?: string;
+  /** Paragraph direction. Default `auto`, from the first strong character. */
+  direction?: Direction;
+  /** Extra space between clusters, in points. Ignored in joined scripts. */
+  letterSpacing?: number;
+}
+
+export type Align = 'left' | 'center' | 'right' | 'justify' | 'start' | 'end';
+
+export interface LayoutOptions extends ShapeOptions {
+  /** Wrap lines to this width, in points. */
+  maxWidth?: number;
+  /** Default `start`: left for left-to-right text, right for right-to-left. */
+  align?: Align;
+  /** Multiple of `size`. Default comes from the primary font's metrics. */
+  lineHeight?: number;
+}
+
+/** Glyphs that share a font, script and direction, in visual order. */
+export interface ShapedRun {
+  readonly font: FontHandle;
+  /** UTF-16 range in the line's text. */
+  readonly start: number;
+  readonly end: number;
+  /** ISO 15924 script tag. */
+  readonly script: string;
+  readonly rtl: boolean;
+  /** Font units; clusters are UTF-16 offsets in the line's text. */
+  readonly glyphs: readonly Glyph[];
+}
+
+export interface ShapedLine {
+  /** The logical text of the line, without trailing spaces. */
+  readonly text: string;
+  /** Runs from left to right. */
+  readonly runs: readonly ShapedRun[];
+  /** Width in points. */
+  readonly width: number;
+  /** Code points no available font covers. */
+  readonly missing: readonly number[];
+}
+
+export interface PlacedLine extends ShapedLine {
+  /** Left edge inside the box, in points. */
+  readonly x: number;
+  /** Baseline relative to the first line; negative is further down. */
+  readonly y: number;
+}
+
+export interface LayoutResult {
+  readonly lines: readonly PlacedLine[];
+  /** `maxWidth`, or the widest line without it. */
+  readonly width: number;
+  /** From the top of the first line to the bottom of the last. */
+  readonly height: number;
+  readonly ascent: number;
+  readonly descent: number;
+  /** Distance between baselines in points. */
+  readonly lineHeight: number;
+  readonly missing: readonly number[];
+}
+
+export interface TextMetrics {
+  readonly width: number;
+  readonly ascent: number;
+  /** Negative: below the baseline. */
+  readonly descent: number;
+  readonly lineHeight: number;
+}

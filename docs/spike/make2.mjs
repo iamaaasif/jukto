@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(process.argv[2] + '/package.json');
+const { jsPDF } = require('jspdf'); const PDFDocument = require('pdfkit');
+const [, , , fontPath, out, linesPath] = process.argv;
+const lines = JSON.parse(fs.readFileSync(linesPath, 'utf8')); const fontBytes = fs.readFileSync(fontPath);
+const doc = new jsPDF({ unit: 'pt', format: [420, 200], orientation: 'landscape' });
+doc.addFileToVFS('N.ttf', fontBytes.toString('base64')); doc.addFont('N.ttf', 'NotoBN', 'normal'); doc.setFont('NotoBN'); doc.setFontSize(22);
+lines.forEach((t, i) => doc.text(t, 20, 40 + i * 40));
+fs.writeFileSync(out + '/jspdf4.pdf', Buffer.from(doc.output('arraybuffer')));
+const pk = new PDFDocument({ size: [420, 200], margin: 0 }); const ws = fs.createWriteStream(out + '/pdfkit.pdf'); pk.pipe(ws);
+pk.registerFont('N', fontPath); pk.font('N').fontSize(22);
+lines.forEach((t, i) => pk.text(t, 20, 40 + i * 40 - 22 * 0.9, { lineBreak: false }));
+pk.end(); await new Promise(r => ws.on('finish', r)); console.log('ok');

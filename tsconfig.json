@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@jukto/core": ["./packages/core/src/index.ts"],
+      "@jukto/pdf-lib": ["./packages/pdf-lib/src/index.ts"],
+      "@jukto/jspdf": ["./packages/jspdf/src/index.ts"],
+      "@jukto/pdfkit": ["./packages/pdfkit/src/index.ts"],
+      "@jukto/server": ["./packages/server/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "packages/*/test", "tests"]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@jukto/core",
+  "version": "0.0.0",
+  "description": "Shape and write Bangla and other complex scripts into PDFs that draw and copy correctly.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "dependencies": {
+    "bidi-js": "1.1.0",
+    "linebreak": "2.2.0"
+  },
+  "devDependencies": {
+    "harfbuzzjs": "1.6.4"
+  }
+}
