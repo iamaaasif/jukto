@@ -49,6 +49,8 @@ export interface LayoutOptions extends ShapeOptions {
   maxWidth?: number;
   /** Default `start`: left for left-to-right text, right for right-to-left. */
   align?: Align;
+  /** With `justify`, stretch the last line of each paragraph too: for text that was wrapped before. */
+  justifyLastLine?: boolean;
   /** Multiple of `size`. Default comes from the primary font's metrics. */
   lineHeight?: number;
 }

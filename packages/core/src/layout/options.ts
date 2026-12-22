@@ -11,6 +11,7 @@ export interface ResolvedOptions {
   letterSpacing: number;
   maxWidth: number | undefined;
   align: Align;
+  justifyLastLine: boolean;
   lineHeight: number | undefined;
 }
 
@@ -26,6 +27,7 @@ export function resolveOptions(options: LayoutOptions): ResolvedOptions {
     letterSpacing = 0,
     maxWidth,
     align = 'start',
+    justifyLastLine = false,
     lineHeight,
   } = options;
   if (!(size > 0 && Number.isFinite(size))) throw bad(`size must be a positive number, got ${size}`);
@@ -48,5 +50,5 @@ export function resolveOptions(options: LayoutOptions): ResolvedOptions {
     settings.set(tag, number);
   }
   const features = [...settings].map(([tag, value]) => ({ tag, value })).sort((a, b) => (a.tag < b.tag ? -1 : 1));
-  return { size, features, language, direction, letterSpacing, maxWidth, align, lineHeight };
+  return { size, features, language, direction, letterSpacing, maxWidth, align, justifyLastLine, lineHeight };
 }

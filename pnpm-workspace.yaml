@@ -3,4 +3,5 @@ packages:
   - examples/*
   - docs
 allowBuilds:
+  core-js: false
   esbuild: true

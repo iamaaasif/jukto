@@ -36,7 +36,7 @@ export function layoutText(
   const lines = rows.map(({ line, last, rtl }, i): PlacedLine => {
     let align = options.align;
     if (align === 'justify') {
-      if (!last && maxWidth !== undefined) line = justify(line, maxWidth, size);
+      if (maxWidth !== undefined && (!last || options.justifyLastLine)) line = justify(line, maxWidth, size);
       align = 'start';
     }
     if (align === 'start') align = rtl ? 'right' : 'left';

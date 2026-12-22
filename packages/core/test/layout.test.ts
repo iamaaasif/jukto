@@ -109,6 +109,13 @@ describe('alignment', () => {
     expect((lines[1]?.x ?? 0) + (lines[1]?.width ?? 0)).toBeCloseTo(boxWidth, 6);
   });
 
+  test('justify can stretch lines that were wrapped before', () => {
+    const wrapped = lay(PARAGRAPH, { maxWidth: 150 }).lines.map((l) => l.text);
+    const { lines } = lay(wrapped.join('\n'), { maxWidth: 150, align: 'justify', justifyLastLine: true });
+    expect(lines.map((l) => l.text)).toEqual(wrapped);
+    for (const line of lines) if (line.text.includes(' ')) expect(line.width).toBeCloseTo(150, 6);
+  });
+
   test('justifies every line but the last by widening spaces only', () => {
     const plain = lay(PARAGRAPH, { maxWidth: 150 });
     const { lines } = lay(PARAGRAPH, { maxWidth: 150, align: 'justify' });

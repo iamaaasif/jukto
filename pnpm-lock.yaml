@@ -245,6 +245,16 @@ importers:
         specifier: 2.2.0
         version: 2.2.0
 
+  packages/jspdf:
+    dependencies:
+      jspdf:
+        specifier: ^4.2.0
+        version: 4.2.1
+    devDependencies:
+      '@jukto/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/pdf-lib:
     dependencies:
       '@cantoo/pdf-lib':
