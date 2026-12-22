@@ -98,7 +98,7 @@ export function resourceObjects(
   const truetype = font.format === 'truetype';
   const objects: PdfObject[] = [];
   if (truetype) {
-    const map = new Uint8Array(((entries.at(-1)?.[0] ?? 0) + 1) * 2);
+    const map = new Uint8Array((Math.max(...table.keys()) + 1) * 2);
     for (const [cid, entry] of entries) {
       const gid = entry.composite === undefined ? entry.gid : firstComposite + entry.composite;
       map.set([gid >> 8, gid & 0xff], cid * 2);

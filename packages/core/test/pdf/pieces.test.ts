@@ -69,6 +69,11 @@ describe('right to left', () => {
       ['ب', 1100, 50, 7],
     ]);
   });
+  test('gives surplus glyphs a zero-width space when nothing can be joined', () => {
+    const glyphs = [g(8, 0, 0, 250, -60), g(5, 0, 800)];
+    const texts = pieces('ب', glyphs, { rtl: true, compose: false }).map(({ text }) => text);
+    expect(new Set(texts)).toEqual(new Set(['\u200b', 'ب']));
+  });
   test('merges glyphs without a character into their neighbour', () => {
     // One letter drawn as dots + skeleton.
     expect(brief(pieces('ب', [g(8, 0, 0, 250, -60), g(5, 0, 800)], { rtl: true }))).toEqual([

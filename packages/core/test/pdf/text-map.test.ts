@@ -26,6 +26,9 @@ describe('glyphTexts', () => {
     expect(map('\u200dক', [1])).toEqual(['\u200dক']);
     expect(map('ক\u200c', [0])).toEqual(['ক\u200c']);
   });
+  test('keeps text that is nothing but joiners', () => {
+    expect(map('\u200d\u200c', [0])).toEqual(['\u200d\u200c']);
+  });
   test('never splits a surrogate pair', () => {
     expect(map('😀', [0, 0])).toEqual(['😀', '']);
   });

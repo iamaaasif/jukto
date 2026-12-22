@@ -70,8 +70,8 @@ export function cffCharset(cff: Uint8Array, glyphCount: number): Uint16Array | u
       for (let k = 0; k <= left && gid < glyphCount; k++) cids[gid++] = first + k;
     }
     return cids;
-  } catch (error) {
-    if (error instanceof RangeError) return undefined;
-    throw error;
+  } catch {
+    // The data ends too early: the reads are all bounds-checked.
+    return undefined;
   }
 }

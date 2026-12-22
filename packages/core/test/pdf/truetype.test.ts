@@ -53,6 +53,24 @@ describe('addCompositeGlyphs', () => {
     expect(readTrueType(bytes).advance(firstGid)).toBe(1024);
   });
 
+  test('pads tables of any length, and their checksums', async () => {
+    const bengali = fontBytes('Noto Sans Bengali');
+    const directory = new DataView(bengali.buffer, bengali.byteOffset);
+    const record = Array.from({ length: directory.getUint16(4) }, (_, i) => 12 + i * 16).find(
+      (at) => String.fromCharCode(...bengali.subarray(at, at + 4)) === 'prep',
+    )!;
+    for (const length of [4, 5, 6, 7]) {
+      const font = bengali.slice();
+      new DataView(font.buffer).setUint32(record + 12, length);
+      const { bytes } = addCompositeGlyphs(font, []);
+      expect(bytes.length % 4).toBe(0);
+      let sum = 0;
+      for (let i = 0; i < bytes.length; i += 4) sum = (sum + new DataView(bytes.buffer).getUint32(i)) >>> 0;
+      expect(sum).toBe(0xb1b0afba);
+      expect(readTrueType(bytes).t.prep!.byteLength).toBe(length);
+    }
+  });
+
   test('makes an empty glyph out of empty parts', async () => {
     const base = await subset('Noto Sans Bengali', [3]);
     const { bytes, firstGid } = addCompositeGlyphs(base, [

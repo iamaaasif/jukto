@@ -14,7 +14,7 @@ function checksum(bytes: Uint8Array): number {
   let sum = 0;
   for (let i = 0; i < bytes.length; i += 4) {
     const word =
-      ((bytes[i] ?? 0) << 24) | ((bytes[i + 1] ?? 0) << 16) | ((bytes[i + 2] ?? 0) << 8) | (bytes[i + 3] ?? 0);
+      ((bytes[i] as number) << 24) | ((bytes[i + 1] ?? 0) << 16) | ((bytes[i + 2] ?? 0) << 8) | (bytes[i + 3] ?? 0);
     sum = (sum + word) >>> 0;
   }
   return sum;
@@ -109,7 +109,7 @@ export function addCompositeGlyphs(
   const maxp = viewOf(table('maxp'));
   const loca = viewOf(table('loca'));
   const hmtx = viewOf(table('hmtx'));
-  const glyf = tables.get('glyf') ?? new Uint8Array(0);
+  const glyf = table('glyf');
   const unitsPerEm = head.getUint16(18);
   const firstGid = maxp.getUint16(4);
   const long = head.getInt16(50) === 1;

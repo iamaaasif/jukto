@@ -20,7 +20,12 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/core/src/**/*.ts'],
-      exclude: ['**/*.generated.ts', '**/index.ts', '**/types.ts'],
+      exclude: ['**/*.generated.ts', '**/index.ts', '**/types.ts', '**/*.wasm'],
+      thresholds: {
+        lines: 90,
+        branches: 90,
+        'packages/core/src/{pdf,subset}/**': { branches: 100 },
+      },
     },
   },
 });

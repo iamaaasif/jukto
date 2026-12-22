@@ -91,11 +91,12 @@ export class Subsetter {
       }
       return subset;
     } finally {
-      if (output) x.hb_blob_destroy(output);
-      if (result) x.hb_face_destroy(result);
-      if (input) x.hb_subset_input_destroy(input);
-      if (face) x.hb_face_destroy(face);
-      if (blob) x.hb_blob_destroy(blob);
+      // HarfBuzz ignores null pointers here.
+      x.hb_blob_destroy(output);
+      x.hb_face_destroy(result);
+      x.hb_subset_input_destroy(input);
+      x.hb_face_destroy(face);
+      x.hb_blob_destroy(blob);
       x.free(data);
     }
   }

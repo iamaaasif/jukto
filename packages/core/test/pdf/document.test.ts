@@ -241,3 +241,22 @@ describe('text extraction from a bare PDF', () => {
     own.dispose();
   });
 });
+
+test('the font descriptor says whether a font is italic or has a fixed pitch', async () => {
+  const flags = async (angle: number, fixed: number): Promise<unknown[]> => {
+    const own = await createJukto();
+    const bytes = patchTable(fontBytes('Noto Sans Thai'), 'post', (view) => {
+      view.setInt32(4, angle * 65536);
+      view.setUint32(12, fixed);
+    });
+    const doc = own.createDocument();
+    doc.drawText('ก', 0, 0, { font: own.registerFont('Thai', bytes).name, size: 10, fontKey: () => 'T' });
+    const [font] = await doc.finalize();
+    const dict = font!.objects.find(({ id }) => id.endsWith(':descriptor'))!.dict;
+    own.dispose();
+    return [dict.Flags, dict.ItalicAngle];
+  };
+  expect(await flags(0, 0)).toEqual([4, 0]);
+  expect(await flags(-12.5, 0)).toEqual([4 | 64, -12.5]);
+  expect(await flags(0, 1)).toEqual([4 | 1, 0]);
+});
