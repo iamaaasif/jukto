@@ -1,4 +1,4 @@
-import type { DrawResult, JuktoDocument, PdfObject, PdfValue } from '@jukto/core';
+import { type DrawResult, type JuktoDocument, type PdfObject, type PdfValue, serializePdfValue } from '@jukto/core';
 
 const encoder = new TextEncoder();
 
@@ -15,16 +15,7 @@ export async function rawPdf(
   const content = encoder.encode(results.map((r) => r.operators).join(''));
   const numbers = new Map([...objects.keys()].map((id, i) => [id, i + 5]));
 
-  const write = (value: PdfValue): string => {
-    if (typeof value === 'number') return String(value);
-    if (typeof value === 'string') return `/${value}`;
-    if (Array.isArray(value)) return `[${value.map(write).join(' ')}]`;
-    if ('text' in value) return `(${value.text})`;
-    if ('ref' in value) return `${numbers.get(value.ref as string)} 0 R`;
-    return `<<${Object.entries((value as { dict: Record<string, PdfValue> }).dict)
-      .map(([k, v]) => `/${k} ${write(v)}`)
-      .join(' ')}>>`;
-  };
+  const write = (value: PdfValue) => serializePdfValue(value, (id) => `${numbers.get(id)} 0 R`);
   const names = new Map(results.flatMap((r) => r.fonts.map((f) => [f.key, f.root])));
   const fonts = [...names].map(([key, root]) => `/${key} ${numbers.get(root)} 0 R`).join(' ');
   const parts: Uint8Array[] = [];

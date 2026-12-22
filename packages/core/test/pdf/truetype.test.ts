@@ -34,7 +34,7 @@ const parse = (font: Uint8Array) => {
   };
 };
 const subset = async (name: FontName, gids: number[]) =>
-  new Subsetter(await loadModule(undefined, 'subset')).subset(fontBytes(name), 0, gids, false);
+  (await Subsetter.create(await loadModule(undefined, 'subset'))).subset(fontBytes(name), 0, gids, false);
 
 describe('addCompositeGlyphs', () => {
   test('appends glyphs that reuse the outlines of their parts', async () => {

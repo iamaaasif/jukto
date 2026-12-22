@@ -33,6 +33,8 @@ export class Jukto {
   readonly #fonts = new Map<string, Font>();
   readonly #fallbacks: Font[] = [];
   #subsetter: Promise<Subsetter> | undefined;
+  #loadedSubsetter: Subsetter | undefined;
+  #warnedWhole = false;
   #disposed = false;
 
   /** @internal Use {@link createJukto}. */
@@ -136,20 +138,34 @@ export class Jukto {
     this.#check();
     const host = {
       layout: (text: string, layoutOptions: LayoutOptions) => this.layout(text, layoutOptions),
-      subsetter: () => this.#loadSubsetter(),
+      preload: () => this.preload(),
+      subsetter: () => {
+        this.#check();
+        if (!this.#loadedSubsetter && !this.#warnedWhole) {
+          this.#warnedWhole = true;
+          this.#warn('Whole fonts are embedded because the subsetting binary is not loaded yet; await preload() first');
+        }
+        return this.#loadedSubsetter;
+      },
     };
     return new JuktoDocument(host, options);
   }
 
-  #loadSubsetter(): Promise<Subsetter> {
+  /**
+   * Loads the subsetting binary now instead of on the first `finalize()`.
+   * PDF libraries that write files synchronously, such as jsPDF, need this to
+   * embed only the glyphs in use.
+   */
+  async preload(): Promise<void> {
+    this.#check();
     if (!this.#subsetter) {
-      this.#subsetter = loadModule(this.#options.subsetWasm, 'subset').then((module) => new Subsetter(module));
+      this.#subsetter = loadModule(this.#options.subsetWasm, 'subset').then((module) => Subsetter.create(module));
       // A failed download must not poison later attempts.
       this.#subsetter.catch(() => {
         this.#subsetter = undefined;
       });
     }
-    return this.#subsetter;
+    this.#loadedSubsetter = await this.#subsetter;
   }
 
   /** Frees the WebAssembly memory. The instance cannot be used afterwards. */
@@ -161,6 +177,7 @@ export class Jukto {
     this.#fallbacks.length = 0;
     this.#shaper.clear();
     this.#subsetter = undefined;
+    this.#loadedSubsetter = undefined;
   }
 }
 

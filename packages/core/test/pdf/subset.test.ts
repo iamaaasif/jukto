@@ -8,7 +8,7 @@ import { HarfBuzz } from '../../src/wasm/harfbuzz.ts';
 import { loadModule } from '../../src/wasm/source.ts';
 import { toCollection } from '../sfnt-tools.ts';
 
-const subsetter = async () => new Subsetter(await loadModule(undefined, 'subset'));
+const subsetter = async () => await Subsetter.create(await loadModule(undefined, 'subset'));
 const open = async (bytes: Uint8Array, index = 0) =>
   new Font(await HarfBuzz.create(await loadModule(undefined, 'shape')), 'f', bytes, index);
 const tables = (font: Uint8Array) => {

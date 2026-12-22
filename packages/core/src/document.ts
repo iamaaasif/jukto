@@ -55,7 +55,10 @@ export interface PdfFontResource {
 /** @internal What a document needs from its Jukto instance. */
 export interface DocumentHost {
   layout(text: string, options: LayoutOptions): LayoutResult;
-  subsetter(): Promise<Subsetter>;
+  /** Loads the subsetter. */
+  preload(): Promise<void>;
+  /** The subsetter, once it is loaded. */
+  subsetter(): Subsetter | undefined;
 }
 
 const KEY = /^[A-Za-z0-9_.-]+$/;
@@ -169,11 +172,21 @@ export class JuktoDocument {
    * objects to add. Safe to call again after drawing more.
    */
   async finalize(): Promise<PdfFontResource[]> {
+    if (this.#subset && [...this.#fonts.keys()].some((font) => font.embedding.subsetting)) await this.#host.preload();
+    return this.finalizeSync();
+  }
+
+  /**
+   * Like {@link finalize}, for PDF libraries that cannot wait. Embeds whole
+   * fonts, with a warning, unless {@link Jukto.preload} has finished.
+   */
+  finalizeSync(): PdfFontResource[] {
     const out: PdfFontResource[] = [];
     for (const [font, { id, usage }] of this.#fonts) {
-      const subset = this.#subset && font.embedding.subsetting;
-      let file = subset
-        ? (await this.#host.subsetter()).subset(font.bytes, font.index, usage.glyphs, font.variable)
+      const subsetter = this.#subset && font.embedding.subsetting ? this.#host.subsetter() : undefined;
+      const subset = subsetter !== undefined;
+      let file = subsetter
+        ? subsetter.subset(font.bytes, font.index, usage.glyphs, font.variable)
         : extractFace(font.bytes, font.index);
       let firstComposite = 0;
       let bbox = font.bbox;

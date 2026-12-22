@@ -37,10 +37,16 @@ const DROP_TRUETYPE = [...DROP_ALWAYS, 'cmap', 'post', 'OS/2'];
 export class Subsetter {
   readonly #x: SubsetExports;
 
-  constructor(module: WebAssembly.Module) {
+  private constructor(exports: SubsetExports) {
+    this.#x = exports;
+  }
+
+  static async create(module: WebAssembly.Module): Promise<Subsetter> {
     try {
-      this.#x = new WebAssembly.Instance(module, {}).exports as unknown as SubsetExports;
-      this.#x._initialize?.();
+      const { exports } = await WebAssembly.instantiate(module, {});
+      const subsetter = exports as unknown as SubsetExports;
+      subsetter._initialize?.();
+      return new Subsetter(subsetter);
     } catch (cause) {
       throw new JuktoError('WASM_LOAD', 'The WebAssembly module is not the HarfBuzz subset build Jukto expects', {
         cause,

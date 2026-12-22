@@ -157,6 +157,45 @@ describe('finalize', () => {
   });
 });
 
+describe('finalizeSync', () => {
+  test('gives what finalize() gives once the subsetter is loaded', async () => {
+    const own = await createJukto();
+    own.registerFont('bn', fontBytes('Noto Sans Bengali'));
+    await own.preload();
+    const doc = own.createDocument();
+    doc.drawText('ক্ষুদ্র', 0, 0, { font: 'bn', size: 10, fontKey: () => 'F' });
+    expect(doc.finalizeSync()).toEqual(await doc.finalize());
+    own.dispose();
+  });
+
+  test('embeds whole fonts before that, says so once, and still copies right', async () => {
+    const warnings: string[] = [];
+    const own = await createJukto({ onWarning: (m) => warnings.push(m) });
+    own.registerFont('bn', fontBytes('Noto Sans Bengali'));
+    own.registerFont('la', fontBytes('Noto Sans'));
+    const doc = own.createDocument();
+    const result = doc.drawText('ক্ষুদ্র a', 20, 20, { font: ['bn', 'la'], size: 20, fontKey: (f) => f.name });
+    const resources = doc.finalizeSync();
+    doc.finalizeSync();
+    expect(warnings).toEqual([expect.stringMatching(/preload\(\)/)]);
+    expect(resources[0]!.objects.at(-1)!.dict.BaseFont).toBe('NotoSansBengali-Regular');
+    expect(popplerText(await rawPdf(doc, result, [200, 100]))).toBe('ক্ষুদ্র a');
+    const plain = own.createDocument({ subset: false });
+    plain.drawText('ক', 20, 20, { font: 'bn', size: 20, fontKey: () => 'F' });
+    plain.finalizeSync();
+    expect(warnings).toHaveLength(1);
+    own.dispose();
+  });
+
+  test('preload() reports a missing binary and can be tried again', async () => {
+    const own = await createJukto({ subsetWasm: new Uint8Array(4) });
+    await expect(own.preload()).rejects.toMatchObject({ code: 'WASM_LOAD' });
+    await expect(own.preload()).rejects.toMatchObject({ code: 'WASM_LOAD' });
+    own.dispose();
+    await expect(own.preload()).rejects.toMatchObject({ code: 'DISPOSED' });
+  });
+});
+
 describe('text extraction from a bare PDF', () => {
   const SPIKE = ['বাংলাদেশ', 'ক্ষুদ্র উদ্যোক্তার চালান', 'হোসেন স্বাস্থ্য পরীক্ষা', 'মোট: ৳ ১,২৩৪'];
   const cases: [string, FontName | FontName[], string[]][] = [
