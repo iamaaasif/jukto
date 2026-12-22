@@ -44,6 +44,27 @@ describe('drawText', () => {
     expect(result.operators.match(/1 0 0 1 \S+ \S+ Tm/g)).toEqual(['1 0 0 1 20 160 Tm', '1 0 0 1 20 116 Tm']);
   });
 
+  test('lets every draw name its fonts anew, for pages where a name is taken', async () => {
+    const doc = jukto.createDocument();
+    const options = { font: 'Noto Sans Bengali', size: 10 };
+    const a = doc.drawText('ক', 20, 50, { ...options, fontKey: () => 'A' });
+    const b = doc.drawText('ক', 20, 20, { ...options, fontKey: () => 'B' });
+    expect(a.operators).toContain('/A 10 Tf');
+    expect(b.operators).toContain('/B 10 Tf');
+    expect(a.fonts[0]!.root).toBe(b.fonts[0]!.root);
+    expect(await doc.finalize()).toHaveLength(1);
+    expect(popplerText(await rawPdf(doc, [a, b], [100, 100]))).toBe('ক\nক');
+  });
+
+  test('rejects names that are no PDF names or that two fonts share', () => {
+    const doc = jukto.createDocument();
+    const options = { font: ['Noto Sans Bengali', 'Noto Sans'], size: 10 };
+    for (const key of ['', 'a b', '/x', 'ক']) {
+      expect(() => doc.drawText('ক', 0, 0, { ...options, fontKey: () => key })).toThrow(/resource name/);
+    }
+    expect(() => doc.drawText('ক a', 0, 0, { ...options, fontKey: () => 'F' })).toThrow(/both/);
+  });
+
   test('rejects positions that are not numbers', () => {
     const doc = jukto.createDocument();
     expect(() => doc.drawText('ক', Number.NaN, 0, { font: 'Noto Sans Bengali', size: 10, fontKey })).toThrow(
@@ -76,8 +97,8 @@ describe('finalize', () => {
     const { doc, result } = draw('মো কো ক', { font: 'Noto Sans Bengali OTF' });
     const resources = await doc.finalize();
     expect(resources.length).toBeGreaterThan(1);
-    expect(result.fonts.map((f) => f.key)).toEqual(resources.map((r) => r.key));
-    expect(resources[1]!.key).toBe(`${resources[0]!.key}_1`);
+    expect(result.fonts.map((f) => f.root).sort()).toEqual(resources.map((r) => r.root).sort());
+    expect(result.fonts.map((f) => f.key).sort()).toEqual(resources.map((_, i) => (i ? `J2_${i}` : 'J2')));
     const files = new Set(resources.flatMap((r) => r.objects.filter((o) => o.id.endsWith(':file')).map((o) => o.id)));
     expect(files.size).toBe(1);
     const cid = resources[0]!.objects.find((o) => o.dict.Subtype === 'CIDFontType0');
@@ -87,7 +108,7 @@ describe('finalize', () => {
   test('gives identical output for identical input', async () => {
     const run = async () => {
       const { doc, result } = draw('হোসেন স্বাস্থ্য পরীক্ষা');
-      return rawPdf(doc, result.operators, [420, 200]);
+      return rawPdf(doc, result, [420, 200]);
     };
     expect(await run()).toEqual(await run());
   });
@@ -151,7 +172,7 @@ describe('text extraction from a bare PDF', () => {
   for (const [label, font, lines] of cases) {
     test(`${label} copy back exactly in poppler and pdf.js`, async () => {
       const { doc, result } = draw(lines.join('\n'), { font });
-      const pdf = await rawPdf(doc, result.operators, [420, 200]);
+      const pdf = await rawPdf(doc, result, [420, 200]);
       const expected = lines.join('\n');
       expect(popplerText(pdf)).toBe(expected);
       expect(await pdfjsText(pdf)).toBe(expected);
@@ -162,8 +183,8 @@ describe('text extraction from a bare PDF', () => {
     own.registerFont('ttc', toCollection([fontBytes('Noto Sans Thai'), fontBytes('Noto Sans Bengali')]), { index: 1 });
     for (const subset of [true, false]) {
       const doc = own.createDocument({ subset });
-      const { operators } = doc.drawText('ক্ষুদ্র', 20, 20, { font: 'ttc', size: 20, fontKey: () => 'F' });
-      expect(await pdfjsText(await rawPdf(doc, operators, [200, 100]))).toBe('ক্ষুদ্র');
+      const result = doc.drawText('ক্ষুদ্র', 20, 20, { font: 'ttc', size: 20, fontKey: () => 'F' });
+      expect(await pdfjsText(await rawPdf(doc, result, [200, 100]))).toBe('ক্ষুদ্র');
     }
     own.dispose();
   });

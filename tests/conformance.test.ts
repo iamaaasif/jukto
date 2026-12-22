@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Jukto } from '@jukto/core';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { loadCorpus, loadExpected, PAGE } from './support/corpus.ts';
 import { corpusJukto, describeCase } from './support/draw.ts';
 
@@ -30,7 +30,11 @@ describe('stored glyph runs and operators', () => {
   test('no case draws a missing glyph', () => {
     for (const c of cases) {
       for (const line of loadExpected(c.id).lines) {
-        for (const run of line.runs) expect(run.glyphs.filter((g) => g[0] === 0), `${c.id}: ${line.text}`).toEqual([]);
+        for (const run of line.runs)
+          expect(
+            run.glyphs.filter((g) => g[0] === 0),
+            `${c.id}: ${line.text}`,
+          ).toEqual([]);
       }
     }
   });

@@ -15,16 +15,19 @@ export interface DocumentOptions {
 
 export interface DrawOptions extends LayoutOptions {
   /**
-   * The resource name for a font, for example `F1`. It must give every font a
-   * name of its own and always the same one. Extra resources of a font get
-   * `_1`, `_2` and so on appended.
+   * The resource name for a font on the page drawn to, for example `F1`. Every
+   * font needs a name of its own. Extra resources of a font get `_1`, `_2` and
+   * so on appended.
    */
   fontKey: (font: FontHandle) => string;
 }
 
 /** A font resource that operators refer to by name. */
 export interface UsedFont {
+  /** The name in the operators. */
   readonly key: string;
+  /** Which {@link PdfFontResource} it stands for; the same in the whole document. */
+  readonly root: string;
   readonly font: FontHandle;
 }
 
@@ -41,9 +44,10 @@ export interface DrawResult {
 }
 
 /** A finished font, described without any PDF library's types. */
-export interface PdfFontResource extends UsedFont {
+export interface PdfFontResource {
   /** The id of the Type0 font in {@link PdfFontResource.objects}. */
   readonly root: string;
+  readonly font: FontHandle;
   /** Every object the font needs, each after the ones it refers to. */
   readonly objects: readonly PdfObject[];
 }
@@ -70,11 +74,22 @@ function subsetTag(name: string, usage: FontUsage): string {
   return tag;
 }
 
+/** Asks the host for a font's name and refuses names that would break the page. */
+function nameFor(font: Font, fontKey: DrawOptions['fontKey'], taken: ReadonlyMap<Font, string>): string {
+  const key = fontKey(font);
+  if (!KEY.test(key)) throw new JuktoError('BAD_OPTION', `"${key}" cannot be a PDF resource name`);
+  for (const [other, name] of taken) {
+    if (name === key)
+      throw new JuktoError('BAD_OPTION', `fontKey gave "${key}" to both "${other.name}" and "${font.name}"`);
+  }
+  return key;
+}
+
 /** Collects the text of one PDF and builds its fonts at the end. */
 export class JuktoDocument {
   readonly #host: DocumentHost;
   readonly #subset: boolean;
-  readonly #fonts = new Map<Font, { key: string; usage: FontUsage }>();
+  readonly #fonts = new Map<Font, { id: string; usage: FontUsage }>();
 
   /** @internal Use {@link Jukto.createDocument}. */
   constructor(host: DocumentHost, options: DocumentOptions = {}) {
@@ -100,14 +115,18 @@ export class JuktoDocument {
     if (!Number.isFinite(x) || !Number.isFinite(y)) {
       throw new JuktoError('BAD_OPTION', `The position must be two numbers, got (${x}, ${y})`);
     }
-    const used = new Map<string, FontHandle>();
+    const names = new Map<Font, string>();
+    const used = new Map<string, UsedFont>();
     const keyOf = (font: Font, resource: number): string => {
-      const base = (this.#fonts.get(font) as { key: string }).key;
-      const key = resource === 0 ? base : `${base}_${resource}`;
-      used.set(key, font);
+      const suffix = resource === 0 ? '' : `_${resource}`;
+      const key = `${names.get(font) as string}${suffix}`;
+      if (!used.has(key)) used.set(key, { key, root: `${this.#use(font).id}${suffix}`, font });
       return key;
     };
-    const usageOf = (font: Font): FontUsage => this.#use(font, options.fontKey);
+    const usageOf = (font: Font): FontUsage => {
+      if (!names.has(font)) names.set(font, nameFor(font, options.fontKey, names));
+      return this.#use(font).usage;
+    };
     let operators = '';
     for (const line of layout.lines) {
       operators += writeLine(
@@ -121,23 +140,16 @@ export class JuktoDocument {
     }
     return {
       operators,
-      fonts: [...used].map(([key, font]) => ({ key, font })),
+      fonts: [...used.values()],
       box: { x, y: y + layout.ascent - layout.height, width: layout.width, height: layout.height },
       layout,
       missing: layout.missing,
     };
   }
 
-  #use(font: Font, fontKey: (font: FontHandle) => string): FontUsage {
+  #use(font: Font): { id: string; usage: FontUsage } {
     let entry = this.#fonts.get(font);
     if (!entry) {
-      const key = fontKey(font);
-      if (!KEY.test(key)) throw new JuktoError('BAD_OPTION', `"${key}" cannot be a PDF resource name`);
-      for (const [other, { key: taken }] of this.#fonts) {
-        if (taken === key) {
-          throw new JuktoError('BAD_OPTION', `fontKey gave "${key}" to both "${other.name}" and "${font.name}"`);
-        }
-      }
       const { cids } = font;
       const usage = new FontUsage({
         remappable: font.format === 'truetype',
@@ -146,10 +158,10 @@ export class JuktoDocument {
         composable: font.embedding.subsetting,
         cidOf: cids && ((gid) => cids[gid] ?? 0),
       });
-      entry = { key, usage };
+      entry = { id: `font${this.#fonts.size + 1}`, usage };
       this.#fonts.set(font, entry);
     }
-    return entry.usage;
+    return entry;
   }
 
   /**
@@ -158,7 +170,7 @@ export class JuktoDocument {
    */
   async finalize(): Promise<PdfFontResource[]> {
     const out: PdfFontResource[] = [];
-    for (const [font, { key, usage }] of this.#fonts) {
+    for (const [font, { id, usage }] of this.#fonts) {
       const subset = this.#subset && font.embedding.subsetting;
       let file = subset
         ? (await this.#host.subsetter()).subset(font.bytes, font.index, usage.glyphs, font.variable)
@@ -172,14 +184,13 @@ export class JuktoDocument {
         bbox = extended.bbox;
       }
       const baseFont = subset ? `${subsetTag(font.postScriptName, usage)}+${font.postScriptName}` : font.postScriptName;
-      const shared = sharedObjects(font, key, baseFont, file, bbox);
+      const shared = sharedObjects(font, id, baseFont, file, bbox);
       usage.resources.forEach((table, i) => {
-        const root = i === 0 ? key : `${key}_${i}`;
+        const root = i === 0 ? id : `${id}_${i}`;
         out.push({
-          key: root,
-          font,
           root,
-          objects: [...shared, ...resourceObjects(font, key, root, baseFont, table, firstComposite)],
+          font,
+          objects: [...shared, ...resourceObjects(font, id, root, baseFont, table, firstComposite)],
         });
       });
     }

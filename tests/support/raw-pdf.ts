@@ -1,13 +1,18 @@
-import type { JuktoDocument, PdfObject, PdfValue } from '@jukto/core';
+import type { DrawResult, JuktoDocument, PdfObject, PdfValue } from '@jukto/core';
 
 const encoder = new TextEncoder();
 
 /** Writes a complete one-page PDF from core's output, with no PDF library involved. */
-export async function rawPdf(doc: JuktoDocument, operators: string, size: [number, number]): Promise<Uint8Array> {
+export async function rawPdf(
+  doc: JuktoDocument,
+  drawn: DrawResult | readonly DrawResult[],
+  size: [number, number],
+): Promise<Uint8Array> {
+  const results = [drawn].flat() as DrawResult[];
   const resources = await doc.finalize();
   const objects = new Map<string, PdfObject>();
   for (const r of resources) for (const o of r.objects) objects.set(o.id, o);
-  const content = encoder.encode(operators);
+  const content = encoder.encode(results.map((r) => r.operators).join(''));
   const numbers = new Map([...objects.keys()].map((id, i) => [id, i + 5]));
 
   const write = (value: PdfValue): string => {
@@ -20,7 +25,8 @@ export async function rawPdf(doc: JuktoDocument, operators: string, size: [numbe
       .map(([k, v]) => `/${k} ${write(v)}`)
       .join(' ')}>>`;
   };
-  const fonts = resources.map((r) => `/${r.key} ${numbers.get(r.root)} 0 R`).join(' ');
+  const names = new Map(results.flatMap((r) => r.fonts.map((f) => [f.key, f.root])));
+  const fonts = [...names].map(([key, root]) => `/${key} ${numbers.get(root)} 0 R`).join(' ');
   const parts: Uint8Array[] = [];
   const offsets: number[] = [];
   let length = 0;

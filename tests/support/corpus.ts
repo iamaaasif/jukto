@@ -36,7 +36,10 @@ export interface ExpectedCase {
   operators: string;
 }
 
-type RawCase = Omit<CorpusCase, 'font' | 'size' | 'script' | 'language'> & { font?: FontName | FontName[]; size?: number };
+type RawCase = Omit<CorpusCase, 'font' | 'size' | 'script' | 'language'> & {
+  font?: FontName | FontName[];
+  size?: number;
+};
 interface RawFile {
   script: string;
   language: string;
@@ -72,7 +75,8 @@ export const goldenPath = (id: string): string => fileURLToPath(new URL(`goldens
 
 export function loadExpected(id: string): ExpectedCase {
   const url = expectedUrl(id);
-  if (!existsSync(url)) throw new Error(`no expected output for "${id}"; run \`pnpm corpus:update\` and review the diff`);
+  if (!existsSync(url))
+    throw new Error(`no expected output for "${id}"; run \`pnpm corpus:update\` and review the diff`);
   return JSON.parse(readFileSync(url, 'utf8')) as ExpectedCase;
 }
 
