@@ -1,3 +1,4 @@
+import { type DocumentOptions, JuktoDocument } from './document.ts';
 import { JuktoError, JuktoFontError } from './errors.ts';
 import { Font, type FontHandle } from './fonts/font.ts';
 import { layoutText, lineMetrics } from './layout/layout.ts';
@@ -5,6 +6,7 @@ import { type ResolvedOptions, resolveOptions } from './layout/options.ts';
 import { Paragraph } from './layout/paragraph.ts';
 import { cleanText } from './layout/text.ts';
 import { Shaper } from './shape/shaper.ts';
+import { Subsetter } from './subset/subsetter.ts';
 import type {
   JuktoOptions,
   LayoutOptions,
@@ -30,6 +32,7 @@ export class Jukto {
   readonly #options: JuktoOptions;
   readonly #fonts = new Map<string, Font>();
   readonly #fallbacks: Font[] = [];
+  #subsetter: Promise<Subsetter> | undefined;
   #disposed = false;
 
   /** @internal Use {@link createJukto}. */
@@ -128,6 +131,27 @@ export class Jukto {
     return { width, ...lineMetrics(this.#fontsFor(options.font)[0] as Font, options.size) };
   }
 
+  /** Starts collecting text for one PDF. */
+  createDocument(options: DocumentOptions = {}): JuktoDocument {
+    this.#check();
+    const host = {
+      layout: (text: string, layoutOptions: LayoutOptions) => this.layout(text, layoutOptions),
+      subsetter: () => this.#loadSubsetter(),
+    };
+    return new JuktoDocument(host, options);
+  }
+
+  #loadSubsetter(): Promise<Subsetter> {
+    if (!this.#subsetter) {
+      this.#subsetter = loadModule(this.#options.subsetWasm, 'subset').then((module) => new Subsetter(module));
+      // A failed download must not poison later attempts.
+      this.#subsetter.catch(() => {
+        this.#subsetter = undefined;
+      });
+    }
+    return this.#subsetter;
+  }
+
   /** Frees the WebAssembly memory. The instance cannot be used afterwards. */
   dispose(): void {
     if (this.#disposed) return;
@@ -136,6 +160,7 @@ export class Jukto {
     this.#fonts.clear();
     this.#fallbacks.length = 0;
     this.#shaper.clear();
+    this.#subsetter = undefined;
   }
 }
 

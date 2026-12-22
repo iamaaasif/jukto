@@ -25,8 +25,8 @@ export class Shaper {
     const from = joins ? Math.max(0, run.start - CONTEXT) : run.start;
     const to = joins ? Math.min(text.length, run.end + CONTEXT) : run.end;
     const slice = text.slice(from, to);
-    let id = this.#ids.get(run.font);
-    if (id === undefined) this.#ids.set(run.font, (id = this.#ids.size));
+    const id = this.#ids.get(run.font) ?? this.#ids.size;
+    this.#ids.set(run.font, id);
     const rtl = (run.level & 1) === 1;
     const settings = features.map((f) => f.tag + f.value).join(',');
     const key = [id, run.script, rtl ? 1 : 0, language, settings, run.start - from, to - run.end, slice].join('\u0001');

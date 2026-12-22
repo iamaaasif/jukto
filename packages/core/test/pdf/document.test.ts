@@ -1,0 +1,170 @@
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { pdfjsText, popplerText } from '../../../../tests/support/extract.ts';
+import { type FontName, fontBytes } from '../../../../tests/support/fonts.ts';
+import { rawPdf } from '../../../../tests/support/raw-pdf.ts';
+import { createJukto, type FontHandle, type Jukto, type LayoutOptions } from '../../src/index.ts';
+import { patchTable, toCollection } from '../sfnt-tools.ts';
+
+let jukto: Jukto;
+const NAMES: FontName[] = [
+  'Noto Sans Bengali',
+  'Noto Sans Bengali OTF',
+  'Noto Naskh Arabic',
+  'Noto Sans',
+  'Noto Sans KR',
+  'Inter',
+  'Noto Sans Thai',
+];
+beforeAll(async () => {
+  jukto = await createJukto();
+  for (const name of NAMES) jukto.registerFont(name, fontBytes(name));
+});
+afterAll(() => jukto.dispose());
+
+const fontKey = (f: FontHandle) => `J${NAMES.indexOf(f.name as FontName) + 1}`;
+const draw = (text: string, opts: Partial<LayoutOptions> = {}, docOptions = {}) => {
+  const doc = jukto.createDocument(docOptions);
+  const result = doc.drawText(text, 20, 160, { font: 'Noto Sans Bengali', size: 22, fontKey, ...opts });
+  return { doc, result };
+};
+
+describe('drawText', () => {
+  test('reports the box, the font resources used and missing characters', () => {
+    const { result } = draw('ক্ষ☃');
+    expect(result.box.x).toBe(20);
+    expect(result.box.width).toBeCloseTo(result.layout.width, 9);
+    expect(result.box.y).toBeCloseTo(160 + result.layout.descent, 6);
+    expect(result.box.height).toBeCloseTo(result.layout.height, 6);
+    expect(result.fonts.map((f) => f.key)).toEqual(['J1']);
+    expect(result.missing).toEqual([0x2603]);
+  });
+
+  test('writes one span per line at the right baselines', () => {
+    const { result } = draw('ক\nখ', { lineHeight: 2 });
+    expect(result.operators.match(/1 0 0 1 \S+ \S+ Tm/g)).toEqual(['1 0 0 1 20 160 Tm', '1 0 0 1 20 116 Tm']);
+  });
+
+  test('rejects positions that are not numbers', () => {
+    const doc = jukto.createDocument();
+    expect(() => doc.drawText('ক', Number.NaN, 0, { font: 'Noto Sans Bengali', size: 10, fontKey })).toThrow(
+      expect.objectContaining({ code: 'BAD_OPTION' }),
+    );
+  });
+});
+
+describe('finalize', () => {
+  test('describes a TrueType font', async () => {
+    const { doc } = draw('ক্ষুদ্র');
+    const [resource, ...rest] = await doc.finalize();
+    expect(rest).toEqual([]);
+    const byId = Object.fromEntries(resource!.objects.map((o) => [o.id, o]));
+    const type0 = byId[resource!.root]!;
+    expect(type0.dict).toMatchObject({ Subtype: 'Type0', Encoding: 'Identity-H' });
+    expect(type0.dict.BaseFont).toMatch(/^[A-Z]{6}\+NotoSansBengali-Regular$/);
+    const kinds = resource!.objects.map((o) => o.dict.Subtype ?? o.dict.Type);
+    expect(kinds).toContain('CIDFontType2');
+    expect(resource!.objects.find((o) => o.dict.Type === 'FontDescriptor')?.dict).toHaveProperty('FontFile2');
+    // Objects come before the ones that refer to them, so hosts can create them in order.
+    const seen = new Set<string>();
+    for (const o of resource!.objects) {
+      for (const ref of JSON.stringify(o.dict).matchAll(/"ref":"([^"]+)"/g)) expect(seen).toContain(ref[1]);
+      seen.add(o.id);
+    }
+  });
+
+  test('describes a CFF font without a CIDToGIDMap and shares its file between resources', async () => {
+    const { doc, result } = draw('মো কো ক', { font: 'Noto Sans Bengali OTF' });
+    const resources = await doc.finalize();
+    expect(resources.length).toBeGreaterThan(1);
+    expect(result.fonts.map((f) => f.key)).toEqual(resources.map((r) => r.key));
+    expect(resources[1]!.key).toBe(`${resources[0]!.key}_1`);
+    const files = new Set(resources.flatMap((r) => r.objects.filter((o) => o.id.endsWith(':file')).map((o) => o.id)));
+    expect(files.size).toBe(1);
+    const cid = resources[0]!.objects.find((o) => o.dict.Subtype === 'CIDFontType0');
+    expect(cid?.dict).not.toHaveProperty('CIDToGIDMap');
+  });
+
+  test('gives identical output for identical input', async () => {
+    const run = async () => {
+      const { doc, result } = draw('হোসেন স্বাস্থ্য পরীক্ষা');
+      return rawPdf(doc, result.operators, [420, 200]);
+    };
+    expect(await run()).toEqual(await run());
+  });
+
+  test('can be called again after drawing more', async () => {
+    const { doc } = draw('ক');
+    const before = (await doc.finalize())[0]!.objects.find((o) => o.id.endsWith(':file'))!.stream!.length;
+    doc.drawText('খগঘ', 20, 100, { font: 'Noto Sans Bengali', size: 22, fontKey });
+    const after = (await doc.finalize())[0]!.objects.find((o) => o.id.endsWith(':file'))!.stream!.length;
+    expect(after).toBeGreaterThan(before);
+  });
+
+  test('embeds the whole font with subset: false, or when the licence forbids subsetting', async () => {
+    const whole = fontBytes('Noto Sans Bengali');
+    const { doc } = draw('ক', {}, { subset: false });
+    const [resource] = await doc.finalize();
+    expect(resource!.objects.find((o) => o.id.endsWith(':file'))!.stream).toEqual(whole);
+    expect(resource!.objects.at(-1)!.dict.BaseFont).toBe('NotoSansBengali-Regular');
+
+    const locked = await createJukto();
+    const bytes = patchTable(fontBytes('Noto Sans Thai'), 'OS/2', (v) => v.setUint16(8, 0x100));
+    locked.registerFont('locked', bytes);
+    const lockedDoc = locked.createDocument();
+    lockedDoc.drawText('ก', 0, 0, { font: 'locked', size: 10, fontKey: () => 'F' });
+    expect((await lockedDoc.finalize())[0]!.objects.find((o) => o.id.endsWith(':file'))!.stream).toEqual(bytes);
+    locked.dispose();
+  });
+
+  test('returns nothing when nothing was drawn', async () => {
+    expect(await jukto.createDocument().finalize()).toEqual([]);
+  });
+
+  test('accepts an inline or missing subset binary with clear results', async () => {
+    const inline = await createJukto({ subsetWasm: 'inline' });
+    inline.registerFont('bn', fontBytes('Noto Sans Bengali'));
+    const doc = inline.createDocument();
+    doc.drawText('ক', 0, 0, { font: 'bn', size: 10, fontKey: () => 'F' });
+    expect(await doc.finalize()).toHaveLength(1);
+    inline.dispose();
+    const broken = await createJukto({ subsetWasm: new Uint8Array(4) });
+    broken.registerFont('bn', fontBytes('Noto Sans Bengali'));
+    const bad = broken.createDocument();
+    bad.drawText('ক', 0, 0, { font: 'bn', size: 10, fontKey: () => 'F' });
+    await expect(bad.finalize()).rejects.toMatchObject({ code: 'WASM_LOAD' });
+    broken.dispose();
+  });
+});
+
+describe('text extraction from a bare PDF', () => {
+  const SPIKE = ['বাংলাদেশ', 'ক্ষুদ্র উদ্যোক্তার চালান', 'হোসেন স্বাস্থ্য পরীক্ষা', 'মোট: ৳ ১,২৩৪'];
+  const cases: [string, FontName | FontName[], string[]][] = [
+    ['the spike lines', 'Noto Sans Bengali', SPIKE],
+    ['the spike lines in a CFF font', ['Noto Sans Bengali OTF', 'Noto Sans'], SPIKE],
+    ['joiners and rare forms', 'Noto Sans Bengali', ['র‍্যাম র্ক ক্র ক্য উৎসব চাঁদ', 'কৌতুক হোটেল সৌরভ']],
+    ['Latin with kerning', 'Noto Sans', ['AVATAR office flow Total: $1,234.50']],
+    ['a CID-keyed font', 'Noto Sans KR', ['한국어 영수증 합계']],
+    ['a variable font', 'Inter', ['Invoice AV 0123']],
+    ['Thai', 'Noto Sans Thai', ['ใบเสร็จรับเงิน น้ำ กำลัง']],
+    ['Arabic', 'Noto Naskh Arabic', ['مرحبا بالعالم', 'فاتورة ضريبية السلام']],
+  ];
+  for (const [label, font, lines] of cases) {
+    test(`${label} copy back exactly in poppler and pdf.js`, async () => {
+      const { doc, result } = draw(lines.join('\n'), { font });
+      const pdf = await rawPdf(doc, result.operators, [420, 200]);
+      const expected = lines.join('\n');
+      expect(popplerText(pdf)).toBe(expected);
+      expect(await pdfjsText(pdf)).toBe(expected);
+    });
+  }
+  test('a collection face draws and copies', async () => {
+    const own = await createJukto();
+    own.registerFont('ttc', toCollection([fontBytes('Noto Sans Thai'), fontBytes('Noto Sans Bengali')]), { index: 1 });
+    for (const subset of [true, false]) {
+      const doc = own.createDocument({ subset });
+      const { operators } = doc.drawText('ক্ষুদ্র', 20, 20, { font: 'ttc', size: 20, fontKey: () => 'F' });
+      expect(await pdfjsText(await rawPdf(doc, operators, [200, 100]))).toBe('ক্ষুদ্র');
+    }
+    own.dispose();
+  });
+});

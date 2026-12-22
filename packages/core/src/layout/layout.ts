@@ -28,7 +28,7 @@ export function layoutText(
     for (const cp of paragraph.missing) missing.add(cp);
     const lines = maxWidth === undefined ? [paragraph.single()] : paragraph.wrap(maxWidth);
     const rtl = (paragraph.baseLevel & 1) === 1;
-    lines.forEach((line, i) => rows.push({ line, last: i === lines.length - 1, rtl }));
+    rows.push(...lines.map((line, i) => ({ line, last: i === lines.length - 1, rtl })));
   }
   const width = maxWidth ?? rows.reduce((w, r) => Math.max(w, r.line.width), 0);
   const metrics = lineMetrics(fonts[0] as Font, size, options.lineHeight);

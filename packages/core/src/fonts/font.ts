@@ -1,4 +1,5 @@
 import { JuktoFontError } from '../errors.ts';
+import { cffCharset } from '../subset/cff.ts';
 import type { HarfBuzz, NativeFont } from '../wasm/harfbuzz.ts';
 
 export type FontFormat = 'truetype' | 'cff';
@@ -97,6 +98,8 @@ export class Font implements FontHandle {
   readonly variable: boolean;
   readonly glyphCount: number;
   readonly embedding: EmbeddingRights;
+  /** The CID of each glyph in a CID-keyed CFF font. */
+  readonly cids: Uint16Array | undefined;
   readonly #hb: HarfBuzz;
   readonly #coverage: Set<number>;
   readonly #advances = new Map<number, number>();
@@ -132,6 +135,7 @@ export class Font implements FontHandle {
           `Font "${name}" has no TrueType or CFF outlines (bitmap, colour-only and CFF2 fonts are not supported)`,
         );
       }
+      this.cids = this.format === 'cff' ? cffCharset(table('CFF '), this.glyphCount) : undefined;
       this.variable = table('fvar').length > 0;
       this.bbox = [head.getInt16(36), head.getInt16(38), head.getInt16(40), head.getInt16(42)];
       this.ascent = hhea.getInt16(4);
