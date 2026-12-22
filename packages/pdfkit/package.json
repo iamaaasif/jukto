@@ -1,0 +1,41 @@
+{
+  "name": "@jukto/pdfkit",
+  "version": "0.0.0",
+  "description": "Make PDFKit's text copy correctly, for Bangla and other complex scripts.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup && node ../../tools/build-types.mjs"
+  },
+  "peerDependencies": {
+    "@jukto/core": "workspace:^",
+    "pdfkit": ">=0.17.0"
+  },
+  "devDependencies": {
+    "@jukto/core": "workspace:*"
+  }
+}

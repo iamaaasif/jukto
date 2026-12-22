@@ -202,6 +202,9 @@ importers:
       fast-check:
         specifier: 5.0.1
         version: 5.0.1
+      fontkit:
+        specifier: 3.1.1
+        version: 3.1.1
       jspdf:
         specifier: 4.2.1
         version: 4.2.1
@@ -263,6 +266,16 @@ importers:
       pdf-lib:
         specifier: ^1.17.0
         version: 1.17.1
+    devDependencies:
+      '@jukto/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/pdfkit:
+    dependencies:
+      pdfkit:
+        specifier: '>=0.17.0'
+        version: 0.21.0
     devDependencies:
       '@jukto/core':
         specifier: workspace:*
