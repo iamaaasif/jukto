@@ -7,7 +7,8 @@
 export type { DocumentOptions, DrawOptions, DrawResult, JuktoDocument, PdfFontResource, UsedFont } from './document.ts';
 export { JuktoError, type JuktoErrorCode, JuktoFontError } from './errors.ts';
 export type { FontFormat, FontHandle } from './fonts/font.ts';
-export type { Direction } from './itemize/itemize.ts';
+export { type Direction, textDirection } from './itemize/itemize.ts';
+export { splitClusters } from './itemize/script.ts';
 export { createJukto, type Jukto } from './jukto.ts';
 export type { PdfDict, PdfObject, PdfValue } from './pdf/font-objects.ts';
 export { formatNumber } from './pdf/number.ts';

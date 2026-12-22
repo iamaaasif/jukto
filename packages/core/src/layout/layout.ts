@@ -43,7 +43,7 @@ export function layoutText(
     else if (align === 'end') align = rtl ? 'left' : 'right';
     const free = width - line.width;
     const x = align === 'left' ? 0 : align === 'right' ? free : free / 2;
-    return { ...line, x, y: i === 0 ? 0 : -i * metrics.lineHeight };
+    return { ...line, rtl, x, y: i === 0 ? 0 : -i * metrics.lineHeight };
   });
   return {
     lines,

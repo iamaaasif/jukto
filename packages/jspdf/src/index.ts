@@ -11,7 +11,9 @@ import {
   JuktoError,
   type LayoutOptions,
   type PdfFontResource,
+  type PdfValue,
   serializePdfValue,
+  textDirection,
 } from '@jukto/core';
 import type { jsPDF } from 'jspdf';
 
@@ -69,6 +71,9 @@ interface Internals {
     /** Appends to the current page or form and returns its lines. */
     out(line: string): string[];
     output(...args: unknown[]): unknown;
+    /** Encrypts strings of an object if the document has a password. */
+    getEncryptor(object: number): (text: string) => string;
+    pdfEscape(text: string): string;
   };
   __private__: { text(...args: unknown[]): jsPDF };
   isAdvancedAPI(): boolean;
@@ -99,6 +104,11 @@ interface State {
   /** An object that fonts without glyphs can point to. */
   anyFont: FontEntry | undefined;
   written: boolean;
+  /**
+   * Lines from `splitTextToSize()` that would run the other way without the
+   * rest of their paragraph.
+   */
+  readonly directions: Map<string, 'ltr' | 'rtl'>;
 }
 
 const ENCODING = 'Jukto';
@@ -136,7 +146,7 @@ const clips = (mode: TextOptions['renderingMode']): boolean =>
 function text(doc: Internals, original: Method, fonts: readonly string[], args: unknown[]): jsPDF {
   const { text: input, x, y, options } = readArguments(args);
   const show = (...values: unknown[]) => original.apply(doc, values as never[]) as jsPDF;
-  const lines: unknown[] = Array.isArray(input) ? input : [input];
+  const lines: string[] = Array.isArray(input) ? input : [input];
   // jsPDF reports bad arguments and ignores empty text.
   if (!lines.every((line) => typeof line === 'string') || lines.join('') === '') return show(input, x, y, options);
 
@@ -158,18 +168,26 @@ function text(doc: Internals, original: Method, fonts: readonly string[], args: 
     ...(charSpace && { letterSpacing: charSpace * unit }),
     ...(features && { features }),
     ...(language && { language }),
-    ...(direction && { direction }),
   };
-  // Lines in an array are usually wrapped already, and jsPDF then justifies all but the last.
-  const blocks =
-    align === 'justify' && lines.length > 1
-      ? [
-          state.jukto.layout(lines.slice(0, -1).join('\n'), { ...layoutOptions, justifyLastLine: true }),
-          state.jukto.layout(lines.at(-1) as string, layoutOptions),
-        ]
-      : [state.jukto.layout(lines.join('\n'), layoutOptions)];
-  const { width } = blocks[0] as { width: number };
-  const shift = align === 'right' ? width : align === 'center' ? width / 2 : 0;
+  // Neighbouring lines with the same options are laid out together.
+  const groups: { lines: string[]; direction: LayoutOptions['direction']; justifyLastLine: boolean }[] = [];
+  lines.forEach((line, i) => {
+    const way = direction ?? state.directions.get(line) ?? 'auto';
+    // Lines in an array are usually wrapped already, and jsPDF then justifies all but the last.
+    const justifyLastLine = align === 'justify' && i < lines.length - 1;
+    const group = groups.at(-1);
+    if (group?.direction === way && group.justifyLastLine === justifyLastLine) group.lines.push(line);
+    else groups.push({ lines: [line], direction: way, justifyLastLine });
+  });
+  const blocks = groups.map((group) =>
+    state.jukto.layout(group.lines.join('\n'), {
+      ...layoutOptions,
+      direction: group.direction,
+      justifyLastLine: group.justifyLastLine,
+    }),
+  );
+  const shiftOf = (width: number): number => (align === 'right' ? width : align === 'center' ? width / 2 : 0);
+  const shift = shiftOf((blocks[0] as { width: number }).width);
 
   // jsPDF draws a space, which gives the colour, the rendering mode and the
   // position for every option, API mode and unit. That is then replaced.
@@ -207,7 +225,7 @@ function text(doc: Internals, original: Method, fonts: readonly string[], args: 
 
   let operators = '';
   for (const layout of blocks) {
-    const drawn = state.document.drawLayout(layout, originX, originY, {
+    const drawn = state.document.drawLayout(layout, originX + shift - shiftOf(layout.width), originY, {
       size,
       fontKey: (font) => {
         let name = state.names.get(font);
@@ -232,8 +250,22 @@ function text(doc: Internals, original: Method, fonts: readonly string[], args: 
   return doc as unknown as jsPDF;
 }
 
+/** Replaces the strings in a value. */
+function mapText(value: PdfValue, change: (text: string) => string): PdfValue {
+  if (typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((item) => mapText(item, change));
+  if ('text' in value) return { text: change(value.text as string) };
+  if (!('dict' in value)) return value;
+  const entries = Object.entries(value.dict as Record<string, PdfValue>);
+  return { dict: Object.fromEntries(entries.map(([key, item]) => [key, mapText(item, change)])) };
+}
+
 /** Writes all of the document's Jukto fonts and names them in the page resources. */
-function putFonts(state: State, { font, newObject, out, putStream }: PutFont): void {
+function putFonts(
+  state: State,
+  { getEncryptor, pdfEscape }: Internals['internal'],
+  { font, newObject, out, putStream }: PutFont,
+): void {
   const numbers = new Map<string, number>();
   const reference = (id: string): string => `${numbers.get(id)} 0 R`;
   const names: string[] = [];
@@ -243,6 +275,12 @@ function putFonts(state: State, { font, newObject, out, putStream }: PutFont): v
       if (numbers.has(object.id)) continue;
       const number = newObject();
       numbers.set(object.id, number);
+      const encrypt = getEncryptor(number);
+      const write = (value: PdfValue): string =>
+        serializePdfValue(
+          mapText(value, (text) => pdfEscape(encrypt(text))),
+          reference,
+        );
       if (object.stream) {
         let data = '';
         for (let i = 0; i < object.stream.length; i += 0x8000) {
@@ -254,10 +292,10 @@ function putFonts(state: State, { font, newObject, out, putStream }: PutFont): v
           filters: ['FlateEncode'],
           additionalKeyValues: Object.entries(object.dict).map(([key, value]) => ({
             key,
-            value: serializePdfValue(value, reference),
+            value: write(value),
           })),
         });
-      } else out(serializePdfValue({ dict: object.dict }, reference));
+      } else out(write({ dict: object.dict }));
       out('endobj');
     }
     // A CFF font can have several resources: Jukto1, Jukto1_1 and so on.
@@ -296,6 +334,7 @@ function install(api: Record<string, unknown> & { events: unknown[] }, host: { j
         resources: undefined,
         anyFont: undefined,
         written: false,
+        directions: new Map(),
       };
       states.set(this.internal, state);
     }
@@ -333,13 +372,18 @@ function install(api: Record<string, unknown> & { events: unknown[] }, host: { j
   ) {
     const fonts = juktoFonts.get(this.internal.getFont(options.fontName, options.fontStyle));
     if (!fonts) return splitTextToSize.call(this, ...([content, maxWidth, options] as never[]));
-    const { jukto } = states.get(this.internal) as State;
+    const { jukto, directions } = states.get(this.internal) as State;
     const { lines } = jukto.layout(Array.isArray(content) ? content.join('\n') : String(content), {
       font: fonts,
       size: options.fontSize || this.internal.getFontSize(),
       letterSpacing: (this.internal.getCharSpace() || 0) * this.internal.scaleFactor,
       maxWidth: maxWidth * this.internal.scaleFactor,
     });
+    for (const { text, rtl } of lines) {
+      const direction = rtl ? 'rtl' : 'ltr';
+      if (textDirection(text) !== direction) directions.set(text, direction);
+      else directions.delete(text);
+    }
     return lines.map((line) => line.text);
   };
 
@@ -373,7 +417,7 @@ function install(api: Record<string, unknown> & { events: unknown[] }, host: { j
     const state = states.get(this.internal);
     if (!state) return;
     payload.font.isAlreadyPutted = payload.font.isAlreadyPutted && !juktoFonts.has(payload.font);
-    if (juktoFonts.has(payload.font)) putFonts(state, payload);
+    if (juktoFonts.has(payload.font)) putFonts(state, this.internal, payload);
     else state.anyFont ??= payload.font;
   });
 }

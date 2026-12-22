@@ -66,4 +66,4 @@ const whole = attach(await PDFDocument.create(), jukto, { subset: false });
 - It remembers 2048 shaped pieces of text. For programs that repeat few texts,
   `createJukto({ cacheSize: 0 })` turns that off.
 - Call `jukto.dispose()` when you no longer need an instance, for example at
-  the end of a test. It frees the memory at once.
+  the end of a test. JavaScript can then free its memory.

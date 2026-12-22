@@ -101,7 +101,7 @@ export function addCompositeGlyphs(
     const tag = String.fromCharCode(...font.subarray(record, record + 4));
     if (!KEEP.includes(tag)) continue;
     const offset = source.getUint32(record + 8);
-    tables.set(tag, font.slice(offset, offset + source.getUint32(record + 12)));
+    tables.set(tag, new Uint8Array(font.subarray(offset, offset + source.getUint32(record + 12))));
   }
   const table = (tag: string): Uint8Array => tables.get(tag) as Uint8Array;
   const head = viewOf(table('head'));

@@ -5,8 +5,10 @@ import { LruCache } from './cache.ts';
 
 // Scripts whose letters join, so neighbouring runs change the shapes.
 export const JOINING = new Set('Adlm Arab Chrs Mand Mani Mong Nkoo Ougr Phag Phlp Rohg Sogd Syrc'.split(' '));
+/** Room in the cache for each text, in glyphs: enough for a few words. */
+const GLYPHS_PER_TEXT = 64;
 /** How far HarfBuzz looks outside a run for joining context. */
-const CONTEXT = 5;
+export const CONTEXT = 5;
 
 /** Shapes runs and remembers the result; positions are size-independent. */
 export class Shaper {
@@ -17,7 +19,7 @@ export class Shaper {
 
   constructor(hb: HarfBuzz, cacheSize: number) {
     this.#hb = hb;
-    this.#cache = new LruCache(cacheSize);
+    this.#cache = new LruCache(cacheSize, cacheSize * GLYPHS_PER_TEXT);
   }
 
   /** Glyphs in visual order with clusters as offsets into `text`. */
@@ -46,14 +48,14 @@ export class Shaper {
         rtl,
         features,
       });
-      this.#cache.set(key, glyphs);
+      this.#cache.set(key, glyphs, glyphs.length);
     }
     return from === 0 ? glyphs : glyphs.map((g) => ({ ...g, cluster: g.cluster + from }));
   }
 
+  /** What the cache has for the font is never found again, and makes room for others in time. */
   forget(font: Font): void {
     this.#ids.delete(font);
-    this.#cache.clear();
   }
 
   clear(): void {

@@ -12,7 +12,9 @@ import {
   type LayoutOptions,
   type LayoutResult,
   type PdfValue,
+  textDirection,
 } from '@jukto/core';
+import { type LineWrapper, Source, widthForWrapper } from './lines.ts';
 
 declare global {
   namespace PDFKit {
@@ -28,6 +30,12 @@ declare global {
          */
         juktoText(text: string, x?: number, y?: number, options?: JuktoTextOptions): this;
         juktoText(text: string, options?: JuktoTextOptions): this;
+      }
+      interface TextOptions {
+        /** Paragraph direction. Default: from the first strong character. Not for fonts that PDFKit draws. */
+        direction?: LayoutOptions['direction'];
+        /** BCP 47 language. Not for fonts that PDFKit draws. */
+        language?: string;
       }
     }
   }
@@ -105,6 +113,7 @@ interface LineOptions extends Omit<JuktoTextOptions, 'width'> {
   width?: number;
   lineWidth?: number;
   horizontalScaling?: number;
+  ellipsis?: boolean | string;
 }
 
 /** The parts of a PDFKit document used here, private ones included. */
@@ -116,6 +125,7 @@ interface KitDocument {
   _lineGap: number;
   _registeredFonts: Record<string, unknown>;
   _fillColor?: unknown[];
+  _wrapper?: unknown;
   x: number;
   y: number;
   readonly page: { height: number; fonts: Record<string, unknown>; margins: { top: number }; maxY(): number };
@@ -131,6 +141,8 @@ interface KitDocument {
   widthOfString(text: string, options?: LineOptions): number;
   _initOptions(x?: unknown, y?: unknown, options?: object): LineOptions;
   _fragment(text: string, x: number, y: number, options: LineOptions): void;
+  _text(text: unknown, ...rest: unknown[]): KitDocument;
+  list(items: unknown, ...rest: unknown[]): KitDocument;
   end(): void;
 }
 
@@ -146,11 +158,56 @@ interface State {
   readonly names: Map<FontHandle, string>;
   readonly refs: Map<string, PdfReference>;
   readonly fonts: Map<string, JuktoFont>;
+  /** Names of the fonts from PDFKit that this document uses. */
+  readonly held: Set<string>;
 }
+
+/** A font that PDFKit opened, registered with Jukto for the documents that use it. */
+interface Adopted {
+  readonly bytes: number;
+  users: number;
+}
+
+/** Bytes of fonts to keep for later documents when no open one uses them. */
+const KEEP_BYTES = 32 * 1024 * 1024;
 
 const hosts = new WeakMap<object, Host>();
 const states = new WeakMap<object, State>();
 const adopted = new WeakMap<object, KitFont>();
+/** By name, the least recently used first. */
+const registered = new WeakMap<Jukto, Map<string, Adopted>>();
+const sources = new WeakMap<object, Source>();
+// Documents that are never ended give their fonts back, too.
+const abandoned = new FinalizationRegistry<() => void>((release) => release());
+
+/** Registers a font for a document, once for all documents that have the same one. */
+function hold({ jukto, held }: State, key: string, bytes: Uint8Array, index: number): void {
+  jukto.registerFont(key, bytes, { index });
+  if (held.has(key)) return;
+  held.add(key);
+  const fonts = registered.get(jukto) ?? new Map<string, Adopted>();
+  registered.set(jukto, fonts);
+  const font = fonts.get(key) ?? { bytes: bytes.length, users: 0 };
+  font.users++;
+  fonts.delete(key);
+  fonts.set(key, font);
+}
+
+/** A server that opens the fonts of its customers must not keep them all. */
+function release(jukto: Jukto, held: Set<string>): void {
+  const fonts = registered.get(jukto);
+  if (!fonts) return;
+  for (const key of held) (fonts.get(key) as Adopted).users--;
+  held.clear();
+  const unused = [...fonts].filter(([, font]) => font.users === 0);
+  let bytes = unused.reduce((sum, [, font]) => sum + font.bytes, 0);
+  for (const [key, font] of unused) {
+    if (bytes <= KEEP_BYTES) break;
+    bytes -= font.bytes;
+    fonts.delete(key);
+    jukto.removeFont(key);
+  }
+}
 
 const featuresOf = (features: Features): LayoutOptions['features'] =>
   Array.isArray(features) ? Object.fromEntries(features.map((tag: string) => [tag, true])) : (features as undefined);
@@ -217,8 +274,10 @@ function stateOf(doc: KitDocument, host: Host): State {
   let state = states.get(doc);
   if (!state) {
     const { jukto } = host;
-    state = { jukto, document: jukto.createDocument(), names: new Map(), refs: new Map(), fonts: new Map() };
+    const held = new Set<string>();
+    state = { jukto, document: jukto.createDocument(), names: new Map(), refs: new Map(), fonts: new Map(), held };
     states.set(doc, state);
+    abandoned.register(doc, () => release(jukto, held));
   }
   return state;
 }
@@ -243,7 +302,7 @@ function adopt(doc: KitDocument, host: Host, kitFont: KitFont): KitFont {
     // The same file gets the same name, so a server that opens it for every
     // document registers it once.
     const key = `pdfkit:${name}:${bytes.length}:${index}:${font.head?.checkSumAdjustment}`;
-    state.jukto.registerFont(key, bytes, { index });
+    hold(state, key, bytes, index);
     replacement = state.fonts.get(key) ?? new JuktoFont(state.jukto, [key], kitFont);
     state.fonts.set(key, replacement as JuktoFont);
   } catch (error) {
@@ -315,6 +374,12 @@ function fragment(
   options: LineOptions,
 ): void {
   const { fonts: names } = doc._font as JuktoFont;
+  let line = text.replace(/\n/g, '');
+  const place = sources.get(doc)?.find(line, options.ellipsis === true ? '…' : options.ellipsis || '');
+  if (place) line = place.line;
+  const direction = options.direction ?? place?.direction ?? textDirection(line);
+  // PDFKit places a line by its width without the spaces at the end, which are on the left here.
+  if (direction === 'rtl') line = line.trimEnd();
   const pageFonts = doc.page.fonts;
   const block: string[] = [];
   let inside = false;
@@ -331,7 +396,11 @@ function fragment(
   const showBlock = (): void => {
     const find = (pattern: RegExp): string[] | undefined =>
       block.map((line) => pattern.exec(line)).find(Boolean) ?? undefined;
-    const [, left, baseline] = find(/^1 0 0 1 (\S+) (\S+) Tm$/) as string[];
+    const position = find(/^1 0 0 1 (\S+) (\S+) Tm$/);
+    if (!position) {
+      throw new JuktoError('ENGINE', 'This version of PDFKit writes text in a way that @jukto/pdfkit does not know');
+    }
+    const [, left, baseline] = position;
     const mode = find(/^\d Tr$/)?.[0];
     const scaling = (options.horizontalScaling ?? 100) / 100;
     const size = doc._fontSize;
@@ -342,9 +411,8 @@ function fragment(
       features: featuresOf(options.features),
       letterSpacing: options.characterSpacing ?? 0,
       ...(options.language && { language: options.language }),
-      ...(options.direction && { direction: options.direction }),
+      direction,
     };
-    let line = text.replace(/\n/g, '');
     // PDFKit hides the word gap in the first glyph's advance.
     const gap = find(/^\[<0000> ([^\s\]]+)/)?.[1];
     let wordSpacing = 0;
@@ -396,10 +464,12 @@ function juktoText(doc: KitDocument, state: State, text: string, options: LineOp
     ...(options.language && { language: options.language }),
     ...(options.direction && { direction: options.direction }),
   });
+  const { x } = doc;
   for (const line of layout.lines) {
     if (doc.y + font.lineHeight(size, true) > doc.page.maxY()) {
       doc.continueOnNewPage();
       if (doc._fillColor) doc.fillColor(...doc._fillColor);
+      doc.x = x;
       doc.y = doc.page.margins.top;
     }
     const { height } = doc.page;
@@ -412,7 +482,30 @@ function juktoText(doc: KitDocument, state: State, text: string, options: LineOp
 }
 
 function install(proto: KitDocument, host: Host): void {
-  const { font, _fragment, widthOfString, end } = proto;
+  const { font, _fragment, _text, list, widthOfString, end } = proto;
+
+  /** Remembers the text while PDFKit breaks it into lines. */
+  const follow = (doc: KitDocument, text: string, draw: () => KitDocument): KitDocument => {
+    // A handler for new pages may write something in the middle of a text.
+    const outer = sources.get(doc);
+    const source = new Source(text, doc._wrapper ? outer?.direction : undefined);
+    sources.set(doc, source);
+    try {
+      return draw();
+    } finally {
+      source.done = true;
+      if (outer && !outer.done) sources.set(doc, outer);
+    }
+  };
+
+  proto._text = function (text, ...rest) {
+    return follow(this, `${text ?? ''}`, () => _text.call(this, text, ...rest));
+  };
+
+  proto.list = function (items, ...rest) {
+    const text = Array.isArray(items) ? items.flat(Number.POSITIVE_INFINITY).join('\n') : '';
+    return follow(this, text, () => list.call(this, items, ...rest));
+  };
 
   proto.font = function (source, family, size) {
     const names = typeof source === 'string' ? [source] : source;
@@ -438,13 +531,18 @@ function install(proto: KitDocument, host: Host): void {
 
   proto.widthOfString = function (text, options = {}) {
     if (!(this._font instanceof JuktoFont)) return widthOfString.call(this, text, options);
-    const { width } = stateOf(this, host).jukto.measure(`${text}`, {
+    const { jukto } = stateOf(this, host);
+    const shape = {
       font: this._font.fonts,
       size: this._fontSize,
       features: featuresOf(options.features),
       letterSpacing: options.characterSpacing ?? 0,
-    });
-    return (width * (options.horizontalScaling || 100)) / 100;
+    };
+    const measure = (part: string): number =>
+      (jukto.measure(part, shape).width * (options.horizontalScaling || 100)) / 100;
+    // The line wrapper passes itself as the options.
+    const wrapper = options as Partial<LineWrapper>;
+    return wrapper.document === this ? widthForWrapper(wrapper as LineWrapper, `${text}`, measure) : measure(`${text}`);
   };
 
   proto._fragment = function (text, x, y, options) {
@@ -467,7 +565,10 @@ function install(proto: KitDocument, host: Host): void {
 
   proto.end = function () {
     const state = states.get(this);
-    if (state) writeFonts(this, state);
+    if (state) {
+      writeFonts(this, state);
+      release(state.jukto, state.held);
+    }
     return end.call(this);
   };
 }

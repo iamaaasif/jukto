@@ -33,6 +33,19 @@ const RTL = /[\u0590-\u08ff\u200f\u202b\u202e\u2067\ufb1d-\ufdff\ufe70-\ufeff\u{
 const INVISIBLE = /^[\p{Default_Ignorable_Code_Point}\p{Cc}]$/u;
 const SPACE = /^\p{Zs}$/u;
 
+/** Whether a font can show a character. HarfBuzz makes all spaces from U+0020, and U+2011 from U+2010. */
+const shows = (font: ItemizeFont, cp: number): boolean =>
+  font.has(cp) ||
+  (cp === 0x2011 && font.has(0x2010)) ||
+  (cp !== 0x20 && font.has(0x20) && SPACE.test(String.fromCodePoint(cp)));
+
+const showsAll = (font: ItemizeFont, text: string): boolean =>
+  Array.from(text).every((c) => INVISIBLE.test(c) || shows(font, c.codePointAt(0) as number));
+
+/** Like {@link shows}, for a cluster: HarfBuzz joins a letter and its accent, or takes them apart, as the font needs. */
+const showsCluster = (font: ItemizeFont, text: string): boolean =>
+  showsAll(font, text) || showsAll(font, text.normalize('NFC')) || showsAll(font, text.normalize('NFD'));
+
 let bidi: ReturnType<typeof bidiFactory> | undefined;
 
 function levelsOf(text: string, direction: Direction): { levels?: Uint8Array; baseLevel: number } {
@@ -41,6 +54,9 @@ function levelsOf(text: string, direction: Direction): { levels?: Uint8Array; ba
   const { levels, paragraphs } = bidi.getEmbeddingLevels(text, direction === 'auto' ? undefined : direction);
   return { levels, baseLevel: paragraphs[0]?.level ?? (direction === 'rtl' ? 1 : 0) };
 }
+
+/** Direction of a paragraph, from its first strong character. */
+export const textDirection = (text: string): 'ltr' | 'rtl' => (levelsOf(text, 'auto').baseLevel & 1 ? 'rtl' : 'ltr');
 
 /** Script per character, with shared characters resolved from their neighbours. */
 function resolveScripts(text: string): string[] {
@@ -91,12 +107,14 @@ export function itemize<F extends ItemizeFont>(text: string, fonts: readonly F[]
     let font: F | undefined;
     const isSpace = visible.length === 1 && SPACE.test(String.fromCodePoint(visible[0] as number));
     // Invisible characters and spaces do not justify a font switch.
-    if (previousFont && (visible.length === 0 || (isSpace && previousFont.has(visible[0] as number))))
+    if (previousFont && (visible.length === 0 || (isSpace && shows(previousFont, visible[0] as number))))
       font = previousFont;
-    font ??= fonts.find((f) => visible.every((cp) => f.has(cp)));
-    font ??= fonts.find((f) => f.has(visible[0] as number));
-    if (!font) font = primary;
-    for (const cp of visible) if (!font.has(cp)) missing.add(cp);
+    const cluster = text.slice(start, end);
+    font ??= fonts.find((f) => showsCluster(f, cluster));
+    if (!font) {
+      font = fonts.find((f) => shows(f, visible[0] as number)) ?? primary;
+      for (const cp of visible) if (!shows(font, cp)) missing.add(cp);
+    }
     previousFont = font;
 
     const level = levels ? (levels[start] as number) : 0;

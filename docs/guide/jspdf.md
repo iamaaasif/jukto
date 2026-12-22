@@ -98,6 +98,20 @@ look a little uneven. This makes the browser measure exactly:
 }
 ```
 
+## Arabic, Hebrew and other right-to-left text
+
+A paragraph runs in the direction of its first letter, also after
+`splitTextToSize()` has cut it into lines. If the first letter is one of the
+other direction, say so with `direction`. `R2L` is not needed.
+
+<!-- snippet: jspdf -->
+
+```js
+jukto.registerFont('Arabic', await readFile('NotoNaskhArabic-Regular.ttf'));
+doc.addJuktoFont(['Arabic', 'Latin'], 'Arabic').setFont('Arabic');
+doc.text('Jukto: شكرا لزيارتكم', 190, 100, { align: 'right', direction: 'rtl' });
+```
+
 ## Limits
 
 Form fields (AcroForm) use jsPDF's own fonts. Text rendering modes such as

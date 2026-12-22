@@ -81,7 +81,7 @@ export interface ShapedRun {
 
 /** A line of text turned into glyphs. */
 export interface ShapedLine {
-  /** The logical text of the line, without trailing spaces. */
+  /** The logical text of the line. Lines that were wrapped have no spaces at their end. */
   readonly text: string;
   /** Runs from left to right. */
   readonly runs: readonly ShapedRun[];
@@ -93,6 +93,8 @@ export interface ShapedLine {
 
 /** A line and its place in a box. */
 export interface PlacedLine extends ShapedLine {
+  /** Whether the paragraph of this line runs from right to left. */
+  readonly rtl: boolean;
   /** Left edge inside the box, in points. */
   readonly x: number;
   /** Baseline relative to the first line; negative is further down. */

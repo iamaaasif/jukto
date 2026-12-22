@@ -25,7 +25,8 @@ doc.end();
 
 Call `applyJukto()` once, before you create documents. PDFKit's `text()`,
 `list()`, tables and measuring functions keep working. Lines break where PDFKit
-breaks them.
+breaks them. Only words that are wider than their column differ: they are cut
+between syllables, never inside one.
 
 If you want Jukto only for its own fonts, pass `{ takeOver: false }` as the
 third argument.
@@ -52,10 +53,25 @@ doc.font('NotoSansThai-Regular.ttf');
 doc.juktoText('ใบเสร็จรับเงินและใบกำกับภาษีอิเล็กทรอนิกส์', { width: 160, align: 'left' });
 ```
 
+## Arabic, Hebrew and other right-to-left text
+
+A paragraph runs in the direction of its first letter. If that is a letter of
+the other direction, say so:
+
+<!-- snippet: pdfkit -->
+
+```js
+doc.font('NotoNaskhArabic-Regular.ttf');
+doc.text('Jukto: شكرا لزيارتكم', { align: 'right', direction: 'rtl' });
+```
+
 ## Limits
 
-Form fields use PDFKit's own fonts. Standard fonts such as Helvetica are left
-alone.
+- Form fields use PDFKit's own fonts.
+- Standard fonts such as Helvetica are left alone.
+- `juktoText()` has no `continued`.
+- PDFKit's `subset: 'PDF/A-1b'` asks for a list of the glyphs in each font
+  (`CIDSet`), which Jukto does not write. Later versions of PDF/A do not need it.
 
 An exam result served by Express is in
 [examples/express-pdfkit](https://github.com/jukto/jukto/tree/main/examples/express-pdfkit).

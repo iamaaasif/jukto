@@ -1,6 +1,6 @@
 // What the playground does with text: the same page from a PDF library alone
 // and from the library with Jukto. Everything happens in this browser.
-import { createJukto, type Jukto } from '@jukto/core';
+import { createJukto, type Jukto, textDirection } from '@jukto/core';
 import wasm from '@jukto/core/harfbuzz.wasm?url';
 import subsetWasm from '@jukto/core/harfbuzz-subset.wasm?url';
 import { applyJukto } from '@jukto/jspdf';
@@ -127,7 +127,7 @@ async function withJsPdf(text: string, font: string, bytes: Uint8Array, jukto: J
   const maxWidth = WIDTH - MARGIN * 2;
   const lines = create(400).splitTextToSize(text, maxWidth) as string[];
   const doc = create(pageHeight(lines.length));
-  const rtl = jukto?.layout(text, { font, size: SIZE, align: 'left', maxWidth }).lines[0]?.runs[0]?.rtl;
+  const rtl = jukto && textDirection(text) === 'rtl';
   const options = { lineHeightFactor: LEADING, ...(rtl ? { align: 'right' as const } : {}) };
   doc.text(lines, rtl ? WIDTH - MARGIN : MARGIN, MARGIN + SIZE, options);
   return new Uint8Array(doc.output('arraybuffer'));

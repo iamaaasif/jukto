@@ -89,7 +89,8 @@ export class Jukto {
         throw new JuktoFontError('FONT_NAME_TAKEN', `Another font is already registered as "${name}"`);
       }
     } else {
-      font = new Font(this.#hb, name, bytes.slice(), index);
+      // Not slice(): that of a Node Buffer returns the same memory.
+      font = new Font(this.#hb, name, new Uint8Array(bytes), index);
       if (!font.embedding.allowed) {
         font.close();
         throw new JuktoFontError(
@@ -225,7 +226,7 @@ export class Jukto {
     this.#loadedSubsetter = await this.#subsetter;
   }
 
-  /** Frees the WebAssembly memory. The instance cannot be used afterwards. */
+  /** Lets go of the WebAssembly memory. The instance cannot be used afterwards. */
   dispose(): void {
     if (this.#disposed) return;
     this.#disposed = true;
@@ -235,6 +236,7 @@ export class Jukto {
     this.#shaper.clear();
     this.#subsetter = undefined;
     this.#loadedSubsetter = undefined;
+    this.#hb.release();
   }
 }
 

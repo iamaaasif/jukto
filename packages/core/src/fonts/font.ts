@@ -1,6 +1,7 @@
 import { JuktoError, JuktoFontError } from '../errors.ts';
 import { cffCharset } from '../subset/cff.ts';
 import type { HarfBuzz, NativeFont } from '../wasm/harfbuzz.ts';
+import { CodePointSet } from './coverage.ts';
 
 /** How the font describes its outlines: `truetype` (quadratic, `glyf`) or `cff` (cubic, most `.otf` files). */
 export type FontFormat = 'truetype' | 'cff';
@@ -112,7 +113,7 @@ export class Font implements FontHandle {
   /** The CID of each glyph in a CID-keyed CFF font. */
   readonly cids: Uint16Array | undefined;
   readonly #hb: HarfBuzz;
-  readonly #coverage: Set<number>;
+  readonly #coverage: CodePointSet;
   readonly #advances = new Map<number, number>();
   #closed = false;
 
@@ -170,7 +171,7 @@ export class Font implements FontHandle {
       this.italicAngle = postBytes.length >= 16 ? post.getInt32(4) / 65536 : 0;
       this.fixedPitch = postBytes.length >= 16 && post.getUint32(12) !== 0;
       this.postScriptName = pdfSafe(postScriptName(table('name'))) || pdfSafe(name) || 'JuktoFont';
-      this.#coverage = new Set(hb.unicodes(this.native));
+      this.#coverage = new CodePointSet(hb.unicodes(this.native));
     } catch (error) {
       hb.closeFont(this.native);
       if (error instanceof JuktoFontError) throw error;

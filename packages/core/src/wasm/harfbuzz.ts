@@ -1,4 +1,4 @@
-import { JuktoError } from '../errors.ts';
+import { JuktoError, JuktoFontError } from '../errors.ts';
 
 /** The raw C functions of harfbuzz.wasm that Jukto calls. */
 interface HarfBuzzExports {
@@ -79,20 +79,32 @@ const MEMORY_MODE_WRITABLE = 2;
 // glyph behind, so their characters stay with the previous cluster.
 const BUFFER_FLAGS = 0x1 | 0x2 | 0x8;
 const SET_END = 0xffffffff;
+/** Glyphs a font may make of one character. No real font comes close, but a crafted one could fill the memory. */
+const MAX_EXPANSION = 8;
 
 const encoder = new TextEncoder();
+
+/** Languages HarfBuzz learns; it never forgets one and searches them one by one. */
+const MAX_LANGUAGES = 1000;
+/** Combinations of script, language and features HarfBuzz prepares for a font before it starts anew. */
+const MAX_PLANS = 200;
 
 /** An opened font inside the WebAssembly heap. */
 export interface NativeFont {
   readonly blob: number;
-  readonly face: number;
-  readonly font: number;
+  readonly index: number;
   readonly data: number;
+  face: number;
+  font: number;
+  readonly plans: Set<string>;
 }
+
+/** What is left after {@link HarfBuzz.release}. */
+const RELEASED = { memory: { buffer: new ArrayBuffer(0) } } as unknown as HarfBuzzExports;
 
 /** Thin typed wrapper around one instance of harfbuzz.wasm. */
 export class HarfBuzz {
-  readonly #x: HarfBuzzExports;
+  #x: HarfBuzzExports;
   readonly #buffer: number;
   readonly #lengthPtr: number;
   readonly #languages = new Map<string, number>();
@@ -142,6 +154,11 @@ export class HarfBuzz {
     return this.#x.memory.buffer.byteLength;
   }
 
+  /** Lets the garbage collector have the memory. Nothing may be called afterwards. */
+  release(): void {
+    this.#x = RELEASED;
+  }
+
   #alloc(size: number): number {
     const ptr = this.#x.malloc(size);
     if (!ptr) throw new JuktoError('ENGINE', 'HarfBuzz ran out of memory');
@@ -154,7 +171,21 @@ export class HarfBuzz {
     new Uint8Array(x.memory.buffer).set(bytes, data);
     const blob = x.hb_blob_create(data, bytes.length, MEMORY_MODE_WRITABLE, 0, 0);
     const face = x.hb_face_create(blob, index);
-    return { data, blob, face, font: x.hb_font_create(face) };
+    return { data, blob, index, face, font: x.hb_font_create(face), plans: new Set() };
+  }
+
+  /** HarfBuzz keeps a plan for every combination in the font, and searches them one by one. */
+  #plan(native: NativeFont, key: string): void {
+    if (native.plans.has(key)) return;
+    if (native.plans.size >= MAX_PLANS) {
+      const x = this.#x;
+      x.hb_font_destroy(native.font);
+      x.hb_face_destroy(native.face);
+      native.face = x.hb_face_create(native.blob, native.index);
+      native.font = x.hb_font_create(native.face);
+      native.plans.clear();
+    }
+    native.plans.add(key);
   }
 
   closeFont(native: NativeFont): void {
@@ -201,6 +232,11 @@ export class HarfBuzz {
   }
 
   #language(tag: string): number {
+    if (this.#languages.size >= MAX_LANGUAGES && !this.#languages.has(tag)) {
+      // Nobody writes that many; the part before the first hyphen decides almost everything.
+      tag = tag.split('-', 1)[0] as string;
+      if (tag.length > 3 || (this.#languages.size >= 2 * MAX_LANGUAGES && !this.#languages.has(tag))) tag = 'und';
+    }
     let ptr = this.#languages.get(tag);
     if (ptr === undefined) {
       const bytes = encoder.encode(tag);
@@ -223,6 +259,8 @@ export class HarfBuzz {
       this.#textCapacity = text.length;
     }
     const language = this.#language(request.language);
+    const wanted = features.map((f) => f.tag + f.value).join();
+    this.#plan(native, `${request.script},${request.rtl},${language},${wanted}`);
     const units = new Uint16Array(x.memory.buffer, this.#text, text.length);
     for (let i = 0; i < text.length; i++) units[i] = text.charCodeAt(i);
 
@@ -245,6 +283,9 @@ export class HarfBuzz {
     if (featurePtr) x.free(featurePtr);
 
     const count = x.hb_buffer_get_length(buffer);
+    if (count > (end - start) * MAX_EXPANSION + 64) {
+      throw new JuktoFontError('FONT_INVALID', `The font turns ${end - start} characters into ${count} glyphs`);
+    }
     const infoPtr = x.hb_buffer_get_glyph_infos(buffer, 0);
     const positionPtr = x.hb_buffer_get_glyph_positions(buffer, 0);
     const infos = new Uint32Array(x.memory.buffer, infoPtr, count * 5);

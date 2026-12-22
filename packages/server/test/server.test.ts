@@ -6,7 +6,7 @@ import { createJukto, type Jukto } from '@jukto/core';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { loadCorpus, loadExpected } from '../../../tests/support/corpus.ts';
 import { fontBytes } from '../../../tests/support/fonts.ts';
-import { patchTable, toCollection } from '../../core/test/sfnt-tools.ts';
+import { multiplying, patchTable, toCollection } from '../../core/test/sfnt-tools.ts';
 import { createJuktoServer, type JuktoServer, optionsFromEnv, type ServerOptions } from '../src/index.ts';
 
 const BN = fontBytes('Noto Sans Bengali');
@@ -146,6 +146,28 @@ describe('POST /v1/shape', () => {
     expect(await failure(await post('/v1/shape', body))).toEqual([400, code]);
   });
 
+  test('stops before an answer gets too large, whatever the font does', async () => {
+    await start();
+    const latin = fontBytes('Noto Sans');
+    const plain = await upload(latin);
+    const [[glyph]] = (
+      (await (await post('/v1/shape', { texts: [{ text: 'a', fonts: [plain] }] })).json()) as {
+        results: { runs: { glyphs: [number][] }[] }[];
+      }
+    ).results[0]!.runs[0]!.glyphs as [[number]];
+    const ask = async (font: string, texts: number, length: number) => {
+      const response = await post('/v1/shape', {
+        texts: Array.from({ length: texts }, () => ({ text: 'a'.repeat(length), fonts: [font] })),
+      });
+      return response.ok ? 200 : failure(response);
+    };
+    expect(await ask(await upload(multiplying(latin, glyph, 128, 3)), 1, 1)).toEqual([422, 'FONT_INVALID']);
+    const eight = await upload(multiplying(latin, glyph, 8));
+    expect(await ask(eight, 10, 1000)).toBe(200);
+    expect(await ask(eight, 100, 1000)).toEqual([413, 'ANSWER_TOO_LARGE']);
+    expect(await ask(plain, 100, 1000)).toBe(200);
+  });
+
   test('refuses options core does not take', async () => {
     await start();
     const font = await upload(BN);
@@ -235,6 +257,53 @@ describe('the server', () => {
     expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0);
     expect(await failure(limited)).toEqual([429, 'TOO_MANY_REQUESTS']);
     expect((await fetch(`${base}/healthz`)).status).toBe(200);
+  });
+
+  test('has no such limit by default, except for a service that is open to others', async () => {
+    const many = async () => {
+      const statuses = new Set<number>();
+      for (let i = 0; i < 6100; i += 50) {
+        const answers = await Promise.all(Array.from({ length: 50 }, () => fetch(`${base}/v1/nothing`)));
+        for (const answer of answers) {
+          statuses.add(answer.status);
+          await answer.arrayBuffer();
+        }
+      }
+      return [...statuses];
+    };
+    await start();
+    expect(await many()).toEqual([404]);
+    await running?.close();
+    await start({ host: '0.0.0.0', allowWithoutToken: true });
+    expect(await many()).toEqual([404, 429]);
+  }, 60_000);
+
+  test('limits what all unfinished requests hold together', async () => {
+    await start();
+    const { port } = new URL(base);
+    const part = Buffer.alloc(29 * 1024 * 1024);
+    const sockets = Array.from({ length: 6 }, () => connect(Number(port), '127.0.0.1'));
+    let refused = 0;
+    for (const socket of sockets) {
+      socket.on('error', () => {});
+      socket.on('data', (answer: Buffer) => {
+        if (/^HTTP\/1\.1 503 /.test(answer.toString())) refused++;
+      });
+      socket.write(
+        `POST /v1/fonts HTTP/1.1\r\nHost: x\r\nContent-Type: font/ttf\r\nContent-Length: ${part.length + 1}\r\n\r\n`,
+      );
+      socket.write(part);
+    }
+    await expect.poll(() => refused, { timeout: 10_000 }).toBeGreaterThan(0);
+    for (const socket of sockets) socket.destroy();
+    // The room is free again.
+    await expect.poll(async () => (await post('/v1/fonts', BN)).status, { timeout: 5000 }).toBe(200);
+  });
+
+  test('takes only tokens that fit into a header', async () => {
+    for (const token of ['pässword', 'two words', 'line\n']) {
+      await expect(createJuktoServer({ token, port: 0 })).rejects.toThrow(/token/);
+    }
   });
 
   test('does not listen beyond this machine without a token, unless told to', async () => {

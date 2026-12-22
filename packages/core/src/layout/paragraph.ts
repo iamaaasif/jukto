@@ -1,7 +1,7 @@
 import { LineBreaker } from 'linebreak';
 import type { Font } from '../fonts/font.ts';
 import { itemize, type TextRun } from '../itemize/itemize.ts';
-import { JOINING, type Shaper } from '../shape/shaper.ts';
+import { CONTEXT, JOINING, type Shaper } from '../shape/shaper.ts';
 import type { ShapedLine, ShapedRun } from '../types.ts';
 import type { Glyph } from '../wasm/harfbuzz.ts';
 import type { ResolvedOptions } from './options.ts';
@@ -15,6 +15,38 @@ const isSpace = (code: number): boolean => code === 0x20 || code === 0xa0;
 /** Spaces that vanish at a line end; a no-break space does not. */
 const isTrimmed = (code: number): boolean =>
   code === 0x20 || code === 0x1680 || (code >= 0x2000 && code <= 0x200a && code !== 0x2007) || code === 0x3000;
+
+const SOFT_HYPHEN = 0xad;
+
+/** The first index for which `test` is true; it must stay true from there on. */
+function firstWhere(length: number, test: (index: number) => boolean): number {
+  let low = 0;
+  let high = length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (test(middle)) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
+/** The glyphs of a part of a run. Clusters rise from left to right, or fall if the run is right-to-left. */
+function glyphsBetween(run: LogicalRun, from: number, to: number): readonly Glyph[] {
+  const { glyphs } = run;
+  const cluster = (i: number): number => (glyphs[i] as Glyph).cluster;
+  if ((run.level & 1) === 0) {
+    const first = firstWhere(glyphs.length, (i) => cluster(i) >= from);
+    return glyphs.slice(
+      first,
+      firstWhere(glyphs.length, (i) => cluster(i) >= to),
+    );
+  }
+  const first = firstWhere(glyphs.length, (i) => cluster(i) < to);
+  return glyphs.slice(
+    first,
+    firstWhere(glyphs.length, (i) => cluster(i) < from),
+  );
+}
 
 interface LogicalRun extends TextRun<Font> {
   readonly glyphs: readonly Glyph[];
@@ -75,16 +107,26 @@ export class Paragraph {
     }
   }
 
-  #shape(run: TextRun<Font>): readonly Glyph[] {
+  #shape(run: TextRun<Font>, text = this.#text): readonly Glyph[] {
     const { language, features, wordSpacing, size } = this.#options;
-    const glyphs = this.#shaper.shape(this.#text, run, language, features);
+    const glyphs = this.#shaper.shape(text, run, language, features);
     if (wordSpacing === 0) return glyphs;
     const extra = (wordSpacing * run.font.unitsPerEm) / size;
     return glyphs.map((g, i) =>
-      isSpace(this.#text.charCodeAt(g.cluster)) && glyphs[i - 1]?.cluster !== g.cluster
+      isSpace(text.charCodeAt(g.cluster)) && glyphs[i - 1]?.cluster !== g.cluster
         ? { ...g, xAdvance: g.xAdvance + extra }
         : g,
     );
+  }
+
+  /** The glyphs of a part of a run whose last character is a soft hyphen, with a hyphen in its place. */
+  #hyphenated(run: LogicalRun, from: number, to: number): readonly Glyph[] | undefined {
+    const hyphen = [0x2010, 0x2d].find((cp) => run.font.has(cp));
+    if (hyphen === undefined) return undefined;
+    const lead = Math.max(0, from - CONTEXT);
+    const text = this.#text.slice(lead, to - 1) + String.fromCharCode(hyphen);
+    const glyphs = this.#shape({ ...run, start: from - lead, end: to - lead }, text);
+    return glyphs.map((g) => ({ ...g, cluster: g.cluster + lead }));
   }
 
   #trimEnd(start: number, end: number): number {
@@ -160,25 +202,28 @@ export class Paragraph {
   #fit(start: number, ends: readonly number[], maxWidth: number): { line: ShapedLine; end: number } {
     for (let i = ends.length - 1; ; i--) {
       const end = ends[i] as number;
-      const line = this.#line(start, this.#trimEnd(start, end));
+      const trimmed = this.#trimEnd(start, end);
+      const hyphen = trimmed === end && end < this.#text.length && this.#text.charCodeAt(end - 1) === SOFT_HYPHEN;
+      const line = this.#line(start, trimmed, hyphen);
       if (i === 0 || line.width <= maxWidth + EPSILON) return { line, end };
     }
   }
 
-  #line(start: number, end: number): ShapedLine {
+  #line(start: number, end: number, hyphen = false): ShapedLine {
     const text = this.#text.slice(start, end);
     const { size, letterSpacing } = this.#options;
     const runs: (ShapedRun & { level: number })[] = [];
-    for (const run of this.#runs) {
+    const first = firstWhere(this.#runs.length, (i) => (this.#runs[i] as LogicalRun).end > start);
+    for (let i = first; i < this.#runs.length && (this.#runs[i] as LogicalRun).start < end; i++) {
+      const run = this.#runs[i] as LogicalRun;
       const from = Math.max(run.start, start);
       const to = Math.min(run.end, end);
-      if (from >= to) continue;
       const whole = from === run.start && to === run.end;
       const reshape = !whole && ((from > run.start && this.#unsafe[from]) || (to < run.end && this.#unsafe[to]));
-      const source = reshape ? this.#shape({ ...run, start: from, end: to }) : run.glyphs;
-      const glyphs = source
-        .filter((g) => reshape || (g.cluster >= from && g.cluster < to))
-        .map((g) => ({ ...g, cluster: g.cluster - start }));
+      const source =
+        (hyphen && to === end ? this.#hyphenated(run, from, to) : undefined) ??
+        (reshape ? this.#shape({ ...run, start: from, end: to }) : glyphsBetween(run, from, to));
+      const glyphs = source.map((g) => ({ ...g, cluster: g.cluster - start }));
       runs.push({
         font: run.font,
         start: from - start,

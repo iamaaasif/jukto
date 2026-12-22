@@ -349,7 +349,7 @@ importers:
   packages/pdfkit:
     dependencies:
       pdfkit:
-        specifier: '>=0.17.0'
+        specifier: '>=0.17.0 <1.0.0'
         version: 0.21.0
     devDependencies:
       '@jukto/core':

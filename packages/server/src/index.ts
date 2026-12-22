@@ -25,7 +25,10 @@ export interface ServerOptions {
   maxFonts?: number;
   /** How many bytes of fonts to keep; every open face of a collection counts. Default 256 MB. */
   maxTotalFontBytes?: number;
-  /** Per client address. Default 6000; 0 turns the limit off. */
+  /**
+   * Per client address; 0 turns the limit off. Default: 6000 with
+   * `allowWithoutToken`, else no limit, because clients are known then.
+   */
   requestsPerMinute?: number;
   /** Receives one line per unexpected error; never any text or font data. Default `console.error`. */
   log?: (message: string) => void;
@@ -44,6 +47,10 @@ const MAX_TEXTS = 1000;
 const MAX_TEXT_LENGTH = 100_000;
 const MAX_FONTS_PER_TEXT = 16;
 const MAX_FEATURES = 64;
+/** Glyphs in one answer. Real fonts make fewer glyphs than there are characters. */
+const MAX_GLYPHS = 4 * MAX_TEXT_LENGTH;
+/** Bytes that all requests and answers under way may hold together. */
+const MAX_HELD_BYTES = 128 * 1024 * 1024;
 /** How long running requests get when the server stops. */
 const CLOSE_TIMEOUT = 5000;
 const FONT_ID = /^([0-9a-f]{64})(?:#(\d{1,3}))?$/;
@@ -58,7 +65,9 @@ type ErrorCode =
   | 'METHOD_NOT_ALLOWED'
   | 'BODY_TOO_LARGE'
   | 'BAD_CONTENT_TYPE'
+  | 'ANSWER_TOO_LARGE'
   | 'TOO_MANY_REQUESTS'
+  | 'BUSY'
   | 'INTERNAL';
 
 /** An answer other than 200. */
@@ -89,7 +98,10 @@ const STATUS: Partial<Record<JuktoErrorCode, number>> = {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-async function readBody(request: IncomingMessage, limit: number): Promise<Buffer> {
+/** Counts bytes until their request is finished. */
+type Hold = (request: IncomingMessage, bytes: number) => void;
+
+async function readBody(request: IncomingMessage, limit: number, hold: Hold): Promise<Buffer> {
   // Closing the connection is the only way to stop a client that keeps sending.
   const tooLarge = () => new HttpError(413, 'BODY_TOO_LARGE', `The limit is ${limit} bytes`, { connection: 'close' });
   if (Number(request.headers['content-length'] ?? 0) > limit) throw tooLarge();
@@ -99,13 +111,14 @@ async function readBody(request: IncomingMessage, limit: number): Promise<Buffer
   for await (const part of request.iterator({ destroyOnReturn: false }) as AsyncIterable<Buffer>) {
     length += part.length;
     if (length > limit) throw tooLarge();
+    hold(request, part.length);
     parts.push(part);
   }
   return Buffer.concat(parts, length);
 }
 
-async function readJson(request: IncomingMessage): Promise<Record<string, unknown>> {
-  const body = await readBody(request, MAX_JSON_BYTES);
+async function readJson(request: IncomingMessage, hold: Hold): Promise<Record<string, unknown>> {
+  const body = await readBody(request, MAX_JSON_BYTES, hold);
   let value: unknown;
   try {
     value = JSON.parse(body.toString('utf8'));
@@ -125,7 +138,7 @@ export async function createJuktoServer(options: ServerOptions = {}): Promise<Ju
     maxFontBytes = 30 * 1024 * 1024,
     maxFonts = 32,
     maxTotalFontBytes = 256 * 1024 * 1024,
-    requestsPerMinute = 6000,
+    requestsPerMinute = options.allowWithoutToken && !token ? 6000 : 0,
     log = console.error,
   } = options;
   if (!LOOPBACK.test(host) && !token && !options.allowWithoutToken) {
@@ -134,10 +147,28 @@ export async function createJuktoServer(options: ServerOptions = {}): Promise<Ju
         'Set a token, or allow it on purpose if the network is private.',
     );
   }
+  if (token && !/^[\x21-\x7e]+$/.test(token)) {
+    throw new Error('The token may only have the letters, digits and signs of ASCII, and no spaces');
+  }
   const digest = (text: string): Buffer => createHash('sha256').update(text).digest();
   const expected = token ? digest(`Bearer ${token}`) : undefined;
   const jukto = await createJukto({ limits: { maxFontBytes }, onWarning: () => {} });
   await jukto.preload();
+
+  const maxHeld = Math.max(MAX_HELD_BYTES, 2 * maxFontBytes);
+  const held = new WeakMap<IncomingMessage, number>();
+  let totalHeld = 0;
+  const hold: Hold = (request, bytes) => {
+    if (totalHeld + bytes > maxHeld) {
+      throw new HttpError(503, 'BUSY', 'Too many requests at once', { 'retry-after': '1', connection: 'close' });
+    }
+    totalHeld += bytes;
+    held.set(request, (held.get(request) ?? 0) + bytes);
+  };
+  const release = (request: IncomingMessage): void => {
+    totalHeld -= held.get(request) ?? 0;
+    held.delete(request);
+  };
 
   /** Fonts by hash, the least recently used first. */
   const fonts = new Map<string, { bytes: Buffer; faces: Set<string> }>();
@@ -182,7 +213,7 @@ export async function createJuktoServer(options: ServerOptions = {}): Promise<Ju
   };
 
   const addFont = async (request: IncomingMessage): Promise<object> => {
-    const bytes = await readBody(request, maxFontBytes);
+    const bytes = await readBody(request, maxFontBytes, hold);
     const font = createHash('sha256').update(bytes).digest('hex');
     if (!fonts.has(font)) {
       fonts.set(font, { bytes, faces: new Set() });
@@ -198,7 +229,7 @@ export async function createJuktoServer(options: ServerOptions = {}): Promise<Ju
   };
 
   const shape = async (request: IncomingMessage): Promise<object> => {
-    const { texts } = await readJson(request);
+    const { texts } = await readJson(request, hold);
     if (!Array.isArray(texts) || texts.length === 0 || texts.length > MAX_TEXTS) {
       throw bad(`"texts" must be a list of 1 to ${MAX_TEXTS} items`);
     }
@@ -218,11 +249,16 @@ export async function createJuktoServer(options: ServerOptions = {}): Promise<Ju
       if (item.language !== undefined && typeof item.language !== 'string') throw bad('"language" must be a string');
     }
     if (length > MAX_TEXT_LENGTH) throw bad(`All texts together may have ${MAX_TEXT_LENGTH} characters`);
+    let glyphs = 0;
     return {
       results: (texts as Record<string, unknown>[]).map(({ text, fonts: ids, language, direction, features }) => {
         const settings = { font: (ids as unknown[]).map(open), size: 1, language, direction, features };
         const given = Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined));
         const line = jukto.shape(text as string, given as unknown as ShapeOptions);
+        for (const run of line.runs) glyphs += run.glyphs.length;
+        if (glyphs > MAX_GLYPHS) {
+          throw new HttpError(413, 'ANSWER_TOO_LARGE', `The answer would have more than ${MAX_GLYPHS} glyphs`);
+        }
         return {
           missing: line.missing,
           runs: line.runs.map((run) => ({
@@ -239,7 +275,7 @@ export async function createJuktoServer(options: ServerOptions = {}): Promise<Ju
   };
 
   const subset = async (request: IncomingMessage): Promise<Uint8Array> => {
-    const { font, glyphs } = await readJson(request);
+    const { font, glyphs } = await readJson(request, hold);
     if (!Array.isArray(glyphs) || glyphs.length > 65535) throw bad('"glyphs" must be a list of glyph IDs');
     return jukto.subsetFont(open(font), glyphs);
   };
@@ -292,6 +328,10 @@ export async function createJuktoServer(options: ServerOptions = {}): Promise<Ju
   const send = (response: ServerResponse, status: number, body: object, headers: Record<string, string> = {}): void => {
     const binary = body instanceof Uint8Array;
     const data = binary ? body : Buffer.from(JSON.stringify(body));
+    // An answer counts until the client has taken it.
+    const { req } = response;
+    held.set(req, (held.get(req) ?? 0) + data.length);
+    totalHeld += data.length;
     response.writeHead(status, {
       'content-type': binary ? 'application/octet-stream' : 'application/json; charset=utf-8',
       'content-length': data.length,
@@ -303,6 +343,8 @@ export async function createJuktoServer(options: ServerOptions = {}): Promise<Ju
   };
 
   const server = createServer({ requestTimeout: 30_000, headersTimeout: 10_000 }, (request, response) => {
+    // Also when the client goes away.
+    response.once('close', () => release(request));
     answer(request).then(
       (body) => send(response, 200, body),
       (error: unknown) => {

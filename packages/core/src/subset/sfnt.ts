@@ -18,7 +18,7 @@ export function tableOf(font: Uint8Array, tag: string): Uint8Array | undefined {
     const record = 12 + i * 16;
     if (String.fromCharCode(...font.subarray(record, record + 4)) !== tag) continue;
     const start = view.getUint32(record + 8);
-    return font.slice(start, start + view.getUint32(record + 12));
+    return new Uint8Array(font.subarray(start, start + view.getUint32(record + 12)));
   }
   return undefined;
 }

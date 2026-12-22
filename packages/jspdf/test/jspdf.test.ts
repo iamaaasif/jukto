@@ -1,7 +1,8 @@
+import { execFileSync } from 'node:child_process';
 import { createJukto, type Jukto } from '@jukto/core';
 import { jsPDF, type jsPDFOptions } from 'jspdf';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { pdfjsText, popplerText, unpack, validityProblems } from '../../../tests/support/extract.ts';
+import { hasTool, pdfjsText, popplerText, unpack, validityProblems, withFile } from '../../../tests/support/extract.ts';
 import { fontBytes } from '../../../tests/support/fonts.ts';
 import { difference, inkOf, popplerImage } from '../../../tests/support/render.ts';
 import { applyJukto } from '../src/index.ts';
@@ -186,6 +187,50 @@ describe('measuring', () => {
     expect(doc.splitTextToSize(text, 50, { fontSize: 32 }).length).toBeGreaterThan(lines.length);
     expect(doc.splitTextToSize('', 50)).toEqual(['']);
   });
+});
+
+describe('right-to-left paragraphs', () => {
+  const text = 'اشترى العميل جهازا من شركة Samsung Galaxy بسعر جيد. ثم دفع المبلغ كاملا.';
+  /** The operators of the page without the positions of the blocks. */
+  const glyphs = (doc: jsPDF) => [...page(doc).matchAll(/<([0-9a-f]+)>/gi)].map((m) => m[1]);
+  const starts = (doc: jsPDF) => origins(doc).map((o) => o.map((n) => Math.round(n * 100) / 100));
+
+  test('keep their direction in every line that splitTextToSize() returns', () => {
+    const whole = start({ unit: 'pt' }, 'Arabic').text(text, 220, 50, { maxWidth: 170, align: 'right' });
+    const split = start({ unit: 'pt' }, 'Arabic');
+    const lines = split.splitTextToSize(text, 170) as string[];
+    expect(lines.some((line) => /^[A-Z]/.test(line))).toBe(true);
+    split.text(lines, 220, 50, { align: 'right' });
+    expect(glyphs(split)).toEqual(glyphs(whole));
+    expect(starts(split)).toEqual(starts(whole));
+
+    // One line at a time, as tables do.
+    const single = start({ unit: 'pt' }, 'Arabic');
+    single.splitTextToSize(text, 170);
+    for (const [i, line] of lines.entries()) single.text(line, 220, 50 + i * 16 * 1.15, { align: 'right' });
+    expect(glyphs(single)).toEqual(glyphs(whole));
+    expect(starts(single)).toEqual(starts(whole));
+  });
+
+  test('and an explicit direction is stronger', () => {
+    const doc = start({ unit: 'pt' }, 'Arabic');
+    const lines = doc.splitTextToSize(text, 170) as string[];
+    const line = lines.find((l) => /^[A-Z]/.test(l)) as string;
+    doc.text(line, 20, 50, { direction: 'ltr' });
+    const other = start({ unit: 'pt' }, 'Arabic').text(line, 20, 50);
+    expect(glyphs(doc)).toEqual(glyphs(other));
+  });
+});
+
+test('strings of the fonts are encrypted like the rest', async () => {
+  const doc = start({ encryption: { userPassword: '', ownerPassword: 'x', userPermissions: ['print'] } });
+  doc.text('ক্ষুদ্র', 20, 20);
+  if (!hasTool('qpdf')) return;
+  const text = withFile(bytesOf(doc), (path) =>
+    execFileSync('qpdf', ['--decrypt', '--object-streams=disable', path, '-'], { encoding: 'latin1' }),
+  );
+  expect(text).toContain('/Registry (Adobe)');
+  expect(text).toContain('/Ordering (Identity)');
 });
 
 describe('other fonts', () => {

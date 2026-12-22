@@ -50,7 +50,7 @@
   },
   "peerDependencies": {
     "@jukto/core": "workspace:^",
-    "pdfkit": ">=0.17.0"
+    "pdfkit": ">=0.17.0 <1.0.0"
   },
   "devDependencies": {
     "@jukto/core": "workspace:*"
