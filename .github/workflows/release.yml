@@ -1,0 +1,116 @@
+name: Release
+
+# Every push to main updates the "Version packages" pull request. Merging that
+# one makes versions that npm does not have. Publishing them waits for an
+# approval in the environment "release". See RELEASING.md.
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.repository == 'jukto/jukto'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      new: ${{ steps.new.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          build: "false"
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        id: changesets
+        with:
+          version-script: pnpm version-packages
+          pr-title: Version packages
+          commit-message: "chore: version packages"
+      - id: new
+        if: steps.changesets.outputs.has-changesets == 'false'
+        run: |
+          version="$(node -p "require('./packages/core/package.json').version")"
+          status="$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@jukto%2fcore/$version")"
+          case "$status" in
+            200) echo "$version is published already" ;;
+            404) echo "version=$version" >> "$GITHUB_OUTPUT" ;;
+            *) echo "npm answers $status" >&2; exit 1 ;;
+          esac
+
+  publish:
+    needs: version
+    if: needs.version.outputs.new != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write
+      # Trusted publishing: npm checks who runs this, there is no token.
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+      # Commits and tags made through the API are signed by GitHub.
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          publish-script: pnpm release
+          create-github-releases: false
+      - run: |
+          mkdir out
+          for package in packages/*/; do (cd "$package" && pnpm pack --pack-destination ../../out); done
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: out/jukto.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*
+      # One tag and one release for all packages, PHP and the image.
+      - run: |
+          node -e '
+            const text = require("node:fs").readFileSync("packages/core/CHANGELOG.md", "utf8");
+            console.log(text.split(/^## /m)[1].replace(/^.*\n/, "").trim());
+          ' > notes.md
+          gh release create "v$VERSION" out/* --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.new }}
+
+  php:
+    needs: [version, publish]
+    uses: ./.github/workflows/php-split.yml
+    permissions:
+      contents: read
+    with:
+      version: ${{ needs.version.outputs.new }}
+    secrets:
+      SPLIT_APP_KEY: ${{ secrets.SPLIT_APP_KEY }}
+
+  docker:
+    needs: [version, publish]
+    uses: ./.github/workflows/docker.yml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    with:
+      version: ${{ needs.version.outputs.new }}

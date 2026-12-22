@@ -1,0 +1,44 @@
+name: Text comes out wrong
+description: Letters look wrong, or copied text is different
+labels: [output]
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: The text
+      description: Exactly as you pass it to Jukto. A single word is best.
+    validations:
+      required: true
+  - type: input
+    id: font
+    attributes:
+      label: The font
+      description: Name, version and where to get it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you see and what you expected
+      description: Pictures help, also for people who do not read the script. Browsers and LibreOffice usually show it right.
+    validations:
+      required: true
+  - type: dropdown
+    id: library
+    attributes:
+      label: Library
+      options: [pdf-lib, jsPDF, PDFKit, dompdf, "@jukto/core"]
+    validations:
+      required: true
+  - type: input
+    id: reader
+    attributes:
+      label: PDF reader
+      description: For example Chrome, Acrobat or Preview, if copying or searching is the problem.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "@jukto/core 0.1.0, jspdf 4.2.1, Node 24"
+    validations:
+      required: true

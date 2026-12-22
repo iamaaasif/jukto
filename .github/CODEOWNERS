@@ -1,0 +1,5 @@
+# Who is asked to review a pull request. Put the maintainer's GitHub name in
+# place of OWNER and remove the "# " in front of these lines:
+# *                    @OWNER
+# /.github/            @OWNER
+# /corpus/goldens/     @OWNER

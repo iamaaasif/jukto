@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/jukto/jukto/security/advisories/new
+    about: Please report it privately.
+  - name: Troubleshooting
+    url: https://jukto.github.io/jukto/guide/troubleshooting
+    about: Loose letters, empty boxes, missing files and FFI settings are explained here.

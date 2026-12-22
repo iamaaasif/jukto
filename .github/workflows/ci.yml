@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  static:
+    name: Style, types, docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # The list of bundled software, with licences, is complete.
+      - run: pnpm notices --check
+      - run: pnpm docs:build
+      - run: pnpm test:docs
+
+  tests:
+    name: Unit, conformance, golden, extraction
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # Pages drawn by dompdf, which the tests compare with the golden images.
+      - run: pnpm test:php 8.3
+      - run: pnpm test:ci --coverage
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-differences
+          path: .golden-diff
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  runtimes:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24", "26"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Built with one version, used with all.
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: node tests/runtime/server-side.ts "$RUNNER_TEMP/reference.json" write
+
+  other-runtimes:
+    name: Bun, Deno, workerd
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+      - run: pnpm test:runtimes
+        env:
+          JUKTO_ALL_TOOLS: "1"
+
+  browsers:
+    name: Chromium, Firefox, WebKit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:browsers
+
+  php:
+    name: PHP ${{ matrix.php }}, dompdf ${{ matrix.dompdf || 'latest' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.1", "8.2", "8.3", "8.4", "8.5", "8.6"]
+        dompdf: [""]
+        include:
+          - php: "8.1"
+            dompdf: 3.1.1
+          - php: "8.6"
+            dompdf: 3.1.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          build: "false"
+      - run: pnpm test:php "$PHP"
+        env:
+          PHP: ${{ matrix.php }}
+          DOMPDF: ${{ matrix.dompdf }}
+
+  php-static:
+    name: PHP style and types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.3"
+          extensions: ffi, mbstring
+          coverage: none
+      - run: composer validate --strict && composer update --no-interaction --no-progress
+        working-directory: php/dompdf
+      - run: vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/php-cs-fixer check
+        working-directory: php/dompdf
+
+  packages:
+    name: Packages, server image, size, speed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:packages
+      - run: pnpm test:docker
+      - run: pnpm size
+      - run: pnpm bench
+
+  examples:
+    name: Examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:examples
+      - run: pnpm test:php-examples
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: example-pdfs
+          path: .example-pdfs
+          include-hidden-files: true
+
+  # One check for the branch rules, so that they need no list of jobs.
+  all:
+    name: All checks
+    if: always()
+    needs: [static, tests, runtimes, other-runtimes, browsers, php, php-static, packages, examples]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "$FAILED" = false
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}

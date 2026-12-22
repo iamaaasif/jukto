@@ -2,15 +2,35 @@
   "name": "@jukto/server",
   "version": "0.0.0",
   "description": "Text shaping and font subsetting over HTTP, for PDF writers without HarfBuzz.",
+  "keywords": [
+    "pdf",
+    "bangla",
+    "bengali",
+    "indic",
+    "complex-scripts",
+    "arabic",
+    "hindi",
+    "unicode",
+    "harfbuzz",
+    "text-shaping",
+    "dompdf",
+    "server"
+  ],
   "license": "MIT",
+  "homepage": "https://jukto.github.io/jukto/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jukto/jukto.git",
+    "directory": "packages/server"
+  },
+  "bugs": "https://github.com/jukto/jukto/issues",
   "type": "module",
   "sideEffects": false,
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "files": [
-    "dist",
-    "THIRD_PARTY_NOTICES.md"
+    "dist"
   ],
   "bin": {
     "jukto-server": "./dist/cli.js"
@@ -28,5 +48,9 @@
   },
   "dependencies": {
     "@jukto/core": "workspace:^"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

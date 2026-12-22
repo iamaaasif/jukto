@@ -57,7 +57,7 @@ export default defineConfig({
   lang: 'en',
   // GitHub Pages serves the site from a directory with the name of the repository.
   base: process.env.DOCS_BASE ?? '/',
-  srcExclude: ['decisions/**', 'spike/**', 'JUKTO_IMPLEMENTATION_PLAN.md'],
+  srcExclude: ['decisions/**', 'spike/**', 'launch/**', 'JUKTO_IMPLEMENTATION_PLAN.md'],
   cleanUrls: true,
   lastUpdated: false,
   themeConfig: {

@@ -2,11 +2,32 @@
   "name": "@jukto/core",
   "version": "0.0.0",
   "description": "Shape and write Bangla and other complex scripts into PDFs that draw and copy correctly.",
+  "keywords": [
+    "pdf",
+    "bangla",
+    "bengali",
+    "indic",
+    "complex-scripts",
+    "arabic",
+    "hindi",
+    "unicode",
+    "harfbuzz",
+    "text-shaping",
+    "opentype",
+    "font-subsetting"
+  ],
   "license": "MIT",
+  "homepage": "https://jukto.github.io/jukto/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jukto/jukto.git",
+    "directory": "packages/core"
+  },
+  "bugs": "https://github.com/jukto/jukto/issues",
   "type": "module",
   "sideEffects": false,
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "files": [
     "dist",
@@ -37,5 +58,9 @@
     "bidi-js": "1.1.0",
     "harfbuzzjs": "1.6.4",
     "linebreak": "2.2.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

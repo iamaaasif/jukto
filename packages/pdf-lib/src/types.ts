@@ -14,25 +14,25 @@ export interface PdfLibContext {
 
 /** A `PDFDocument` of `pdf-lib` or `@cantoo/pdf-lib`. */
 export interface PdfLibDocument {
-  /** @internal */
+  /** Where the objects of the document are. */
   readonly context: PdfLibContext;
-  /** @internal */
+  /** Writes embedded fonts and images into the document. */
   flush(): Promise<any>;
-  /** @internal */
+  /** Writes the document. */
   save(options?: any): Promise<Uint8Array>;
 }
 
 /** A `PDFPage` of `pdf-lib` or `@cantoo/pdf-lib`. */
 export interface PdfLibPage {
-  /** @internal */
+  /** The document of the page. */
   readonly doc: any;
-  /** @internal */
+  /** The dictionary of the page. */
   readonly node: {
     normalizedEntries(): { Font: any };
     setFontDictionary(name: any, ref: any): void;
     newExtGState(tag: string, ref: any): any;
   };
-  /** @internal */
+  /** Where text without coordinates starts. */
   getPosition(): { x: number; y: number };
 }
 // biome-ignore-end lint/suspicious/noExplicitAny: as above

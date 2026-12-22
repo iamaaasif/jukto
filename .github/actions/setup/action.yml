@@ -1,0 +1,26 @@
+name: Set up the repository
+description: Installs pnpm, Node and the dependencies, and builds the packages.
+inputs:
+  node-version:
+    description: Version of Node
+    default: "24"
+  build:
+    description: Whether to build the packages
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        # No cache of packages here: release.yml uses this too, and a cache
+        # could carry files from a less trusted run into a release.
+        package-manager-cache: false
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - run: pnpm prepare:wasm
+      shell: bash
+    - if: inputs.build == 'true'
+      run: pnpm build
+      shell: bash

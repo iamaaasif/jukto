@@ -2,15 +2,33 @@
   "name": "@jukto/jspdf",
   "version": "0.0.0",
   "description": "Make jsPDF's text() draw and copy Bangla and other complex scripts correctly.",
+  "keywords": [
+    "pdf",
+    "bangla",
+    "bengali",
+    "indic",
+    "complex-scripts",
+    "arabic",
+    "hindi",
+    "unicode",
+    "jspdf",
+    "jspdf-plugin"
+  ],
   "license": "MIT",
+  "homepage": "https://jukto.github.io/jukto/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jukto/jukto.git",
+    "directory": "packages/jspdf"
+  },
+  "bugs": "https://github.com/jukto/jukto/issues",
   "type": "module",
   "sideEffects": false,
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "files": [
-    "dist",
-    "THIRD_PARTY_NOTICES.md"
+    "dist"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -37,5 +55,9 @@
   },
   "devDependencies": {
     "@jukto/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      development: { dependency-type: development, update-types: [minor, patch] }
+  - package-ecosystem: npm
+    directories: ["/examples/*"]
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      examples: { patterns: ["*"] }
+  - package-ecosystem: composer
+    directory: /php/dompdf
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: docker
+    directories: [/packages/server, /tools/ci-image, /tools/php-image]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }

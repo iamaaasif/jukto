@@ -1,0 +1,46 @@
+name: Fuzz
+
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript, php]
+    env:
+      FUZZ_RUNS: "5"
+      # Repeats exactly when a failed run is started again.
+      FUZZ_SEED: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          build: "false"
+      - if: matrix.language == 'javascript'
+        run: FUZZ_SEED=$((FUZZ_SEED % 2147483647)) pnpm test:fuzz
+      - if: matrix.language == 'php'
+        run: FUZZ_SEED=$((FUZZ_SEED % 2147483647)) pnpm test:php 8.4
+
+  report:
+    needs: fuzz
+    if: failure() && github.event_name == 'schedule'
+    uses: ./.github/workflows/report.yml
+    permissions:
+      issues: write
+    with:
+      title: Fuzzing found a problem
+      body: >-
+        The seed is the number of the run, modulo 2147483647. Repeat it with
+        `FUZZ_RUNS=5 FUZZ_SEED=<seed> pnpm test:fuzz`, or `pnpm test:php 8.4`
+        for PHP.

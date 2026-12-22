@@ -1,0 +1,25 @@
+name: Something else does not work
+description: Errors, missing files, crashes
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: With the complete error message.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code that shows it
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "@jukto/core 0.1.0, jspdf 4.2.1, Node 24, Vite 8"
+    validations:
+      required: true

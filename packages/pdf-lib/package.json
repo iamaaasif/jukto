@@ -2,15 +2,32 @@
   "name": "@jukto/pdf-lib",
   "version": "0.0.0",
   "description": "Draw Bangla and other complex scripts with pdf-lib so they look right and copy right.",
+  "keywords": [
+    "pdf",
+    "bangla",
+    "bengali",
+    "indic",
+    "complex-scripts",
+    "arabic",
+    "hindi",
+    "unicode",
+    "pdf-lib"
+  ],
   "license": "MIT",
+  "homepage": "https://jukto.github.io/jukto/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jukto/jukto.git",
+    "directory": "packages/pdf-lib"
+  },
+  "bugs": "https://github.com/jukto/jukto/issues",
   "type": "module",
   "sideEffects": false,
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "files": [
-    "dist",
-    "THIRD_PARTY_NOTICES.md"
+    "dist"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -46,5 +63,9 @@
   },
   "devDependencies": {
     "@jukto/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

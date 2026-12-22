@@ -1,0 +1,11 @@
+name: Idea
+description: Something Jukto should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The document you want to make, rather than the function you miss.
+    validations:
+      required: true

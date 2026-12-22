@@ -1,0 +1,48 @@
+name: Latest libraries
+
+# jsPDF, PDFKit and dompdf can change something Jukto depends on in any
+# release. This finds out before users do.
+
+on:
+  schedule:
+    - cron: "41 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm add -Dw jspdf@latest pdf-lib@latest @cantoo/pdf-lib@latest pdfkit@latest pdfjs-dist@latest
+      - run: pnpm test:ci
+
+  php:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          build: "false"
+      # Also newer than composer.json allows.
+      - run: sed -i 's/"dompdf\/dompdf":[^,]*/"dompdf\/dompdf":"*"/' php/dompdf/composer.json
+      - run: pnpm test:php 8.4
+
+  report:
+    needs: [javascript, php]
+    if: failure() && github.event_name == 'schedule'
+    uses: ./.github/workflows/report.yml
+    permissions:
+      issues: write
+    with:
+      title: A new release of a PDF library breaks Jukto
+      body: The tests fail with the newest versions of the libraries.
