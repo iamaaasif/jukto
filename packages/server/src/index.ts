@@ -1,8 +1,15 @@
+/**
+ * An HTTP server that shapes text and subsets fonts for other languages, such as PHP.
+ *
+ * @module @jukto/server
+ */
+
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createJukto, JuktoError, type JuktoErrorCode, type ShapeOptions } from '@jukto/core';
 
+/** Options of {@link createJuktoServer}. */
 export interface ServerOptions {
   /** Address to listen on. Default `127.0.0.1`: this machine only. */
   host?: string;
@@ -24,6 +31,7 @@ export interface ServerOptions {
   log?: (message: string) => void;
 }
 
+/** A server made by {@link createJuktoServer}. */
 export interface JuktoServer {
   /** Starts to accept connections. */
   listen(): Promise<AddressInfo>;

@@ -11,6 +11,8 @@ files here have the same paths as in your project.
 4. In `config/dompdf.php` (`php artisan vendor:publish --provider="Barryvdh\DomPDF\ServiceProvider"`),
    set the backend:
 
+   <!-- snippet: entry -->
+
    ```php
    'pdf_backend' => \Jukto\Dompdf\JuktoCanvas::class,
    ```

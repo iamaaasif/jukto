@@ -12,19 +12,27 @@ export interface PdfLibContext {
   flateStream(contents: Uint8Array): any;
 }
 
+/** A `PDFDocument` of `pdf-lib` or `@cantoo/pdf-lib`. */
 export interface PdfLibDocument {
+  /** @internal */
   readonly context: PdfLibContext;
+  /** @internal */
   flush(): Promise<any>;
+  /** @internal */
   save(options?: any): Promise<Uint8Array>;
 }
 
+/** A `PDFPage` of `pdf-lib` or `@cantoo/pdf-lib`. */
 export interface PdfLibPage {
+  /** @internal */
   readonly doc: any;
+  /** @internal */
   readonly node: {
     normalizedEntries(): { Font: any };
     setFontDictionary(name: any, ref: any): void;
     newExtGState(tag: string, ref: any): any;
   };
+  /** @internal */
   getPosition(): { x: number; y: number };
 }
 // biome-ignore-end lint/suspicious/noExplicitAny: as above

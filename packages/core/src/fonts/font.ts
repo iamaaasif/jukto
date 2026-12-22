@@ -2,23 +2,34 @@ import { JuktoError, JuktoFontError } from '../errors.ts';
 import { cffCharset } from '../subset/cff.ts';
 import type { HarfBuzz, NativeFont } from '../wasm/harfbuzz.ts';
 
+/** How the font describes its outlines: `truetype` (quadratic, `glyf`) or `cff` (cubic, most `.otf` files). */
 export type FontFormat = 'truetype' | 'cff';
 
 /** A font registered with {@link Jukto.registerFont}. */
 export interface FontHandle {
   /** The name it was registered under. */
   readonly name: string;
+  /** The name inside the font file, reduced to the characters a PDF name can hold. */
   readonly postScriptName: string;
+  /** Font units per em: divide by it and multiply by the size to get points. */
   readonly unitsPerEm: number;
   /** Font-unit metrics from `hhea`, `OS/2`, `head` and `post`. */
   readonly ascent: number;
+  /** Negative: below the baseline. */
   readonly descent: number;
+  /** Extra space the font asks for between lines. */
   readonly lineGap: number;
+  /** Height of capital letters. */
   readonly capHeight: number;
+  /** Degrees counter-clockwise from upright; negative for ordinary italics. */
   readonly italicAngle: number;
+  /** CSS weight: 400 is regular, 700 bold. */
   readonly weight: number;
+  /** Whether all glyphs have the same width. */
   readonly fixedPitch: boolean;
+  /** Box around all glyphs: left, bottom, right, top. */
   readonly bbox: readonly [number, number, number, number];
+  /** The kind of outlines. */
   readonly format: FontFormat;
   /** Whether the font maps this code point to a glyph. */
   has(codePoint: number): boolean;

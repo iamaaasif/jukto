@@ -1,3 +1,9 @@
+/**
+ * Makes jsPDF's own `text()` correct.
+ *
+ * @module @jukto/jspdf
+ */
+
 import {
   type FontHandle,
   type Jukto,

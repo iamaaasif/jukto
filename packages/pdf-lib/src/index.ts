@@ -1,3 +1,9 @@
+/**
+ * Draws text into documents made with pdf-lib.
+ *
+ * @module @jukto/pdf-lib
+ */
+
 import {
   type DocumentOptions,
   type DrawResult,

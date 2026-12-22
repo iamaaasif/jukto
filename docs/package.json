@@ -1,0 +1,28 @@
+{
+  "name": "jukto-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api": "typedoc",
+    "dev": "pnpm api && vitepress dev",
+    "build": "pnpm api && vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "@jukto/core": "workspace:*",
+    "@jukto/jspdf": "workspace:*",
+    "@jukto/pdf-lib": "workspace:*",
+    "@jukto/pdfkit": "workspace:*",
+    "@jukto/server": "workspace:*",
+    "@pdf-lib/fontkit": "1.1.1",
+    "jspdf": "4.2.1",
+    "jspdf-autotable": "5.0.7",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "regenerator-runtime": "0.14.1",
+    "typedoc": "0.28.20",
+    "typedoc-plugin-markdown": "4.14.1",
+    "typescript": "6.0.3",
+    "vitepress": "1.6.4"
+  }
+}

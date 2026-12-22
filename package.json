@@ -31,6 +31,11 @@
     "bench": "node --import ./tools/alias.mjs tools/bench.ts",
     "size": "node tools/size.ts",
     "notices": "node tools/notices.mjs",
+    "docs:dev": "pnpm --filter jukto-docs dev",
+    "docs:build": "pnpm --filter jukto-docs build",
+    "test:docs": "JUKTO_BROWSER_SCRIPT=tools/test-docs.ts bash tools/test-browsers.sh",
+    "test:examples": "node tools/test-examples.ts",
+    "test:php-examples": "bash tools/test-php-examples.sh",
     "changeset": "changeset"
   },
   "devDependencies": {

@@ -11,6 +11,13 @@
       "@jukto/server": ["./packages/server/src/index.ts"]
     }
   },
-  "include": ["packages/*/src", "packages/*/test", "tests", "tools/*.ts"],
+  "include": [
+    "packages/*/src",
+    "packages/*/test",
+    "tests",
+    "tools/*.ts",
+    "docs/.vitepress/*.ts",
+    "docs/.vitepress/theme/*.ts"
+  ],
   "exclude": ["tests/consumer"]
 }

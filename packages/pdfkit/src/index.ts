@@ -1,3 +1,9 @@
+/**
+ * Makes PDFKit's own `text()` write text that copies and searches correctly.
+ *
+ * @module @jukto/pdfkit
+ */
+
 import {
   type FontHandle,
   type Jukto,
@@ -31,17 +37,23 @@ declare global {
 export interface JuktoTextOptions {
   /** Wraps lines to this width. Default: up to the right margin. */
   width?: number;
+  /** Default `left`; `start` and `end` follow the direction of the text. */
   align?: LayoutOptions['align'];
   /** Extra space between lines, in points. */
   lineGap?: number;
+  /** Extra space between clusters, in points. Ignored in joined scripts. */
   characterSpacing?: number;
+  /** Extra width for each space, in points. */
   wordSpacing?: number;
+  /** OpenType features: PDFKit's list of tags, or an object with a value for each tag. */
   features?: LayoutOptions['features'] | readonly string[];
   /** BCP 47 language. */
   language?: string;
+  /** Paragraph direction. Default `auto`, from the first strong character. */
   direction?: LayoutOptions['direction'];
 }
 
+/** Options of {@link applyJukto}. */
 export interface ApplyOptions {
   /**
    * Whether fonts that PDFKit opens itself (files and buffers) are drawn by

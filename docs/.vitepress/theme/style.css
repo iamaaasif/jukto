@@ -1,0 +1,101 @@
+/* The fonts were made from the files in /fonts (SIL OFL) with
+   pyftsubset --flavor=woff2, limited to Latin and Bangla. */
+@font-face {
+  font-family: "Tiro Bangla";
+  src: url("./fonts/tiro-bangla.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans";
+  src: url("./fonts/noto-sans.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Bengali";
+  src: url("./fonts/noto-sans-bengali.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+964-965, U+980-9FF, U+200C-200D, U+25CC;
+}
+
+:root {
+  --jukto-display: "Tiro Bangla", Georgia, serif;
+  /* Only for output that is wrong. */
+  --jukto-wrong: #b3202e;
+  --jukto-field: #8d94bd;
+  --vp-font-family-base: "Noto Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --vp-c-brand-1: #27348b;
+  --vp-c-brand-2: #35449f;
+  --vp-c-brand-3: #27348b;
+  --vp-c-brand-soft: #eef0fa;
+  --vp-c-text-1: #1c2140;
+  --vp-c-text-2: #535a80;
+  --vp-c-bg-alt: #f6f7fc;
+  --vp-c-bg-soft: #eef0fa;
+  --vp-c-divider: #dadeef;
+  --vp-code-block-bg: #f3f5fc;
+  --vp-button-brand-bg: #27348b;
+  --vp-button-brand-hover-bg: #1c2768;
+  --vp-button-brand-text: #ffffff;
+  --vp-code-color: #27348b;
+}
+.dark {
+  --jukto-wrong: #ff8a8f;
+  --jukto-field: #6e76a8;
+  --vp-c-brand-1: #aeb9ff;
+  --vp-c-brand-2: #c3cbff;
+  --vp-c-brand-3: #aeb9ff;
+  --vp-c-brand-soft: #262d57;
+  --vp-c-bg: #161a33;
+  --vp-c-bg-alt: #12152b;
+  --vp-c-bg-elv: #1e2344;
+  --vp-c-bg-soft: #1e2344;
+  --vp-c-text-1: #eceefb;
+  --vp-c-text-2: #aab0d4;
+  --vp-c-divider: #2d3463;
+  --vp-code-block-bg: #12152b;
+  --vp-button-brand-bg: #aeb9ff;
+  --vp-button-brand-hover-bg: #c3cbff;
+  --vp-button-brand-text: #161a33;
+  --vp-code-color: #c3cbff;
+}
+
+/* The line of the start page runs over the edge of the window. */
+.VPContent {
+  overflow-x: clip;
+}
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  font-family: var(--jukto-display);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.vp-doc h1 {
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+.vp-doc h2 {
+  font-size: 1.75rem;
+  border-top: 0;
+  padding-top: 0.5rem;
+}
+.vp-doc h3 {
+  font-size: 1.35rem;
+}
+.VPNavBarTitle .title {
+  font: 400 1.5rem var(--jukto-display);
+  color: var(--vp-c-brand-1);
+}
+/* The rest of the start page. */
+.jukto-home {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 5rem;
+}
+.jukto-home > :is(p, ul, h2, table, .vp-code-group) {
+  max-width: 46rem;
+}
+:focus-visible {
+  outline: 3px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}

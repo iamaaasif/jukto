@@ -14,6 +14,7 @@ export type PdfValue =
   | { readonly ref: string }
   | { readonly dict: PdfDict };
 
+/** A PDF dictionary; keys have no leading slash. */
 export interface PdfDict {
   readonly [key: string]: PdfValue;
 }
@@ -22,7 +23,9 @@ export interface PdfDict {
 export interface PdfObject {
   /** Unique in the document. Fonts that share an object repeat its id. */
   readonly id: string;
+  /** The object, or the dictionary of the stream. */
   readonly dict: PdfDict;
+  /** Contents, when the object is a stream. */
   readonly stream?: Uint8Array;
 }
 

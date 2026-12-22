@@ -43,8 +43,11 @@ export interface Glyph {
   readonly gid: number;
   /** UTF-16 index in the shaped text of the character this glyph starts at. */
   readonly cluster: number;
+  /** How far the pen moves to the right after this glyph. */
   readonly xAdvance: number;
+  /** How far the glyph is drawn to the right of the pen. */
   readonly xOffset: number;
+  /** How far the glyph is drawn above the baseline. */
   readonly yOffset: number;
   /** Splitting the text before this glyph's cluster needs reshaping. */
   readonly unsafeToBreak: boolean;

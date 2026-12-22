@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the PHP examples with this repository's jukto/dompdf, once with FFI and
-# once with a server:
+# once with a server, and the PHP code in the documentation:
 #   bash tools/test-php-examples.sh [php version]
 # The Laravel one creates a new application, which needs the network.
 set -euo pipefail
@@ -17,6 +17,8 @@ cp -r examples/plain-php examples/laravel "$work/"
 mkdir "$work/fonts"
 cp fonts/NotoSans{,Bengali}-Regular.ttf "$work/fonts/"
 cp -r php/dompdf/{src,composer.json} "$work/package/"
+node tools/docs-snippets.ts php "$work/snippets"
+cp tests/support/woocommerce.php "$work/"
 docker image inspect "jukto-php:$version" >/dev/null 2>&1 ||
   docker build -q --build-arg "PHP=$version" -t "jukto-php:$version" tools/php-image
 
@@ -44,6 +46,31 @@ php invoice.php > /work/php-ffi.pdf
 php -d ffi.enable=false invoice.php > /work/php-http.pdf
 for mode in ffi http; do expect "/work/php-$mode.pdf" 'সুন্দরবনের খাঁটি মধু' 'কুষ্টিয়া' '৳ ৬,৩৫০'; done
 echo "ok  plain-php"
+
+# The code in the documentation, next to an installed vendor directory.
+cd /work/plain-php
+cp /work/fonts/*.ttf .
+cp fonts/NotoSansBengali-Regular.ttf NotoSerifBengali-Regular.ttf
+for snippet in /work/snippets/*.php; do
+  name="$(basename "$snippet")"
+  rm -f invoice.pdf
+  case "$name" in
+    # Continues code of its README: only the setup is missing.
+    *.readme-dompdf.php)
+      { echo '<?php use Dompdf\Dompdf; use Jukto\Dompdf\Jukto; use Jukto\Dompdf\JuktoCanvas; require "vendor/autoload.php";'
+        cat "$snippet"
+        echo '$dompdf->render(); file_put_contents("invoice.pdf", $dompdf->output());'; } > snippet.php ;;
+    # An entry of a configuration array.
+    *.entry.php) { echo '<?php return ['; cat "$snippet"; echo '];'; } > snippet.php ;;
+    # WordPress itself is replaced by the few functions the plugin calls.
+    *.woocommerce.php) { cat /work/woocommerce.php; tail -n +2 "$snippet"; echo 'try_the_plugin();'; } > snippet.php ;;
+    *) cp "$snippet" snippet.php ;;
+  esac
+  php -d error_reporting=-1 -d display_errors=stderr snippet.php 2>/work/errors.log || { echo "$name:" >&2; cat /work/errors.log >&2; exit 1; }
+  if [ -s /work/errors.log ]; then echo "$name:" >&2; cat /work/errors.log >&2; exit 1; fi
+  if grep -q file_put_contents snippet.php; then expect invoice.pdf 'চালান'; fi
+done
+echo "ok  documentation"
 
 cd /work
 composer create-project -q --no-interaction --no-scripts laravel/laravel app

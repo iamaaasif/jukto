@@ -23,7 +23,7 @@ Text and fonts are treated as untrusted input:
   `JuktoException` in PHP), not in a crash or an endless loop. This is tested
   with thousands of damaged fonts and random texts.
 - `@jukto/core` never opens files or network connections by itself and never
-  uses `eval`. With `wasm: { url }` it fetches the address you give it.
+  uses `eval`. In browsers it fetches its own WebAssembly files, or the address you give as `wasm`.
 - `@jukto/server` listens on `127.0.0.1` only, unless told otherwise, and
   refuses to listen anywhere else without a token. It limits body sizes, the
   number of fonts and the rate of requests, keeps fonts in memory only, and

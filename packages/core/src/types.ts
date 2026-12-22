@@ -3,6 +3,7 @@ import type { Direction } from './itemize/itemize.ts';
 import type { Glyph } from './wasm/harfbuzz.ts';
 import type { WasmSource } from './wasm/source.ts';
 
+/** Options of {@link createJukto}. */
 export interface JuktoOptions {
   /** HarfBuzz shaping binary. Defaults to the file next to this package. */
   wasm?: WasmSource;
@@ -10,6 +11,7 @@ export interface JuktoOptions {
   subsetWasm?: WasmSource;
   /** How many shaped runs to remember. Default 2048; 0 turns the cache off. */
   cacheSize?: number;
+  /** Protection against input that is too large. */
   limits?: {
     /** Largest font file accepted, in bytes. Default 30 MB. */
     maxFontBytes?: number;
@@ -20,6 +22,7 @@ export interface JuktoOptions {
   onWarning?: (message: string) => void;
 }
 
+/** Options of {@link Jukto.registerFont}. */
 export interface RegisterFontOptions {
   /** Which face of a `.ttc` collection to use. Default 0. */
   index?: number;
@@ -27,6 +30,7 @@ export interface RegisterFontOptions {
   fallback?: boolean;
 }
 
+/** How text looks. */
 export interface ShapeOptions {
   /** Primary font, then explicit fallbacks. */
   font: string | readonly string[];
@@ -44,8 +48,10 @@ export interface ShapeOptions {
   wordSpacing?: number;
 }
 
+/** Position of lines in their box. `start` and `end` follow the direction of the paragraph. */
 export type Align = 'left' | 'center' | 'right' | 'justify' | 'start' | 'end';
 
+/** How text looks and how it is broken into lines. */
 export interface LayoutOptions extends ShapeOptions {
   /** Wrap lines to this width, in points. */
   maxWidth?: number;
@@ -59,17 +65,21 @@ export interface LayoutOptions extends ShapeOptions {
 
 /** Glyphs that share a font, script and direction, in visual order. */
 export interface ShapedRun {
+  /** The font all glyphs come from. */
   readonly font: FontHandle;
   /** UTF-16 range in the line's text. */
   readonly start: number;
+  /** First UTF-16 unit after the run. */
   readonly end: number;
   /** ISO 15924 script tag. */
   readonly script: string;
+  /** Whether the run reads from right to left. */
   readonly rtl: boolean;
   /** Font units; clusters are UTF-16 offsets in the line's text. */
   readonly glyphs: readonly Glyph[];
 }
 
+/** A line of text turned into glyphs. */
 export interface ShapedLine {
   /** The logical text of the line, without trailing spaces. */
   readonly text: string;
@@ -81,6 +91,7 @@ export interface ShapedLine {
   readonly missing: readonly number[];
 }
 
+/** A line and its place in a box. */
 export interface PlacedLine extends ShapedLine {
   /** Left edge inside the box, in points. */
   readonly x: number;
@@ -88,23 +99,32 @@ export interface PlacedLine extends ShapedLine {
   readonly y: number;
 }
 
+/** Text broken into lines; draw it with {@link JuktoDocument.drawLayout}. */
 export interface LayoutResult {
+  /** From top to bottom. */
   readonly lines: readonly PlacedLine[];
   /** `maxWidth`, or the widest line without it. */
   readonly width: number;
   /** From the top of the first line to the bottom of the last. */
   readonly height: number;
+  /** From the first baseline up to the top, in points. */
   readonly ascent: number;
+  /** From the last baseline down to the bottom, in points; negative. */
   readonly descent: number;
   /** Distance between baselines in points. */
   readonly lineHeight: number;
+  /** Code points no available font covers. They show as empty boxes. */
   readonly missing: readonly number[];
 }
 
+/** Size of a single line of text. */
 export interface TextMetrics {
+  /** Width in points. */
   readonly width: number;
+  /** Above the baseline, in points. */
   readonly ascent: number;
   /** Negative: below the baseline. */
   readonly descent: number;
+  /** Distance between baselines in points. */
   readonly lineHeight: number;
 }

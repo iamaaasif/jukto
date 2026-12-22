@@ -1,3 +1,9 @@
+/**
+ * Shapes, measures and lays out text, and writes the PDF operators and fonts for it. The adapters build on this package.
+ *
+ * @module @jukto/core
+ */
+
 export type { DocumentOptions, DrawOptions, DrawResult, JuktoDocument, PdfFontResource, UsedFont } from './document.ts';
 export { JuktoError, type JuktoErrorCode, JuktoFontError } from './errors.ts';
 export type { FontFormat, FontHandle } from './fonts/font.ts';

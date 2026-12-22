@@ -8,11 +8,13 @@ import type { Subsetter } from './subset/subsetter.ts';
 import { addCompositeGlyphs } from './subset/truetype.ts';
 import type { LayoutOptions, LayoutResult, PlacedLine } from './types.ts';
 
+/** Options of {@link Jukto.createDocument}. */
 export interface DocumentOptions {
   /** `false` embeds whole fonts and never loads the subsetting binary. */
   subset?: boolean;
 }
 
+/** How text looks, and what its fonts are called on the page. */
 export interface DrawOptions extends LayoutOptions {
   /**
    * The resource name for a font on the page drawn to, for example `F1`. Every
@@ -28,9 +30,11 @@ export interface UsedFont {
   readonly key: string;
   /** Which {@link PdfFontResource} it stands for; the same in the whole document. */
   readonly root: string;
+  /** The registered font it belongs to. */
   readonly font: FontHandle;
 }
 
+/** Drawn text, for an adapter to put on a page. */
 export interface DrawResult {
   /** Content-stream operators, ready to append to a page. */
   readonly operators: string;
@@ -38,6 +42,7 @@ export interface DrawResult {
   readonly fonts: readonly UsedFont[];
   /** The text box in PDF user space; `y` is its bottom edge. */
   readonly box: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+  /** The lines that were drawn. */
   readonly layout: LayoutResult;
   /** Code points no available font covers. */
   readonly missing: readonly number[];
@@ -47,6 +52,7 @@ export interface DrawResult {
 export interface PdfFontResource {
   /** The id of the Type0 font in {@link PdfFontResource.objects}. */
   readonly root: string;
+  /** The registered font it belongs to. */
   readonly font: FontHandle;
   /** Every object the font needs, each after the ones it refers to. */
   readonly objects: readonly PdfObject[];

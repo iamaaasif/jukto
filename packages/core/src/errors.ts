@@ -16,6 +16,7 @@ export type JuktoErrorCode =
 /** Every error Jukto throws on purpose is one of these. */
 export class JuktoError extends Error {
   override name = 'JuktoError';
+  /** Why it failed. Codes stay the same between releases; messages may not. */
   readonly code: JuktoErrorCode;
   constructor(code: JuktoErrorCode, message: string, options?: { cause?: unknown }) {
     super(message, options);

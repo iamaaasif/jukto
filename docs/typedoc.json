@@ -1,0 +1,33 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "plugin": ["typedoc-plugin-markdown"],
+  "tsconfig": "tsconfig.api.json",
+  "entryPoints": [
+    "../packages/core/src/index.ts",
+    "../packages/pdf-lib/src/index.ts",
+    "../packages/jspdf/src/index.ts",
+    "../packages/pdfkit/src/index.ts",
+    "../packages/server/src/index.ts"
+  ],
+  "out": "api",
+  "readme": "none",
+  "name": "API reference",
+  "excludeInternal": true,
+  "excludePrivate": true,
+  "excludeExternals": true,
+  "disableSources": true,
+  "hideGenerator": true,
+  "hidePageHeader": true,
+  "hideBreadcrumbs": true,
+  "useCodeBlocks": true,
+  "outputFileStrategy": "modules",
+  "entryFileName": "index",
+  "treatWarningsAsErrors": true,
+  "validation": {
+    "notExported": true,
+    "invalidLink": true,
+    "notDocumented": true
+  },
+  "requiredToBeDocumented": ["Function", "Class", "Interface", "Method", "TypeAlias", "Accessor"],
+  "packagesRequiringDocumentation": ["@jukto/core", "@jukto/pdf-lib", "@jukto/jspdf", "@jukto/pdfkit", "@jukto/server"]
+}

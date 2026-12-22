@@ -25,6 +25,7 @@ export interface Itemized<F extends ItemizeFont = ItemizeFont> {
   readonly missing: number[];
 }
 
+/** Direction of a paragraph. `auto` takes it from the first strong character. */
 export type Direction = 'auto' | 'ltr' | 'rtl';
 
 const RTL = /[\u0590-\u08ff\u200f\u202b\u202e\u2067\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;

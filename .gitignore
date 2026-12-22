@@ -13,3 +13,6 @@ vendor
 .corpus-pdfs
 .example-pdfs
 .example-site
+docs/api
+docs/.vitepress/cache
+docs/.vitepress/dist
