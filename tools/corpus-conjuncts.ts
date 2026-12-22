@@ -13,7 +13,8 @@ const jukto = await createJukto({ cacheSize: 0 });
 const cases = [];
 for (const font of FONTS) {
   jukto.registerFont(font, fontBytes(font));
-  const glyphs = (text: string) => jukto.shape(text, { font, size: 10 }).runs.flatMap((r) => r.glyphs.map((g) => g.gid));
+  const glyphs = (text: string) =>
+    jukto.shape(text, { font, size: 10 }).runs.flatMap((r) => r.glyphs.map((g) => g.gid));
   const alone = new Set(CONSONANTS.map((c) => glyphs(c)[0]));
   const isLigature = (text: string) => {
     const g = glyphs(text);

@@ -35,8 +35,8 @@ function decodeBase64(text: string): Uint8Array<ArrayBuffer> {
 async function compile(source: WasmSource, kind: WasmKind): Promise<WebAssembly.Module> {
   if (source instanceof WebAssembly.Module) return source;
   if (source === 'inline') {
-    const inline = await import('./inline.generated.ts');
-    return WebAssembly.compile(decodeBase64(kind === 'shape' ? inline.shapeWasm : inline.subsetWasm));
+    const inline = kind === 'shape' ? import('./inline-shape.generated.ts') : import('./inline-subset.generated.ts');
+    return WebAssembly.compile(decodeBase64((await inline).wasm));
   }
   if (typeof source === 'string') {
     const base = (globalThis as { location?: { href?: string } }).location?.href;

@@ -4,7 +4,7 @@ dist
 *.tsbuildinfo
 coverage
 packages/core/src/wasm/*.wasm
-packages/core/src/wasm/inline.generated.ts
+packages/core/src/wasm/inline-*.generated.ts
 test-results
 .tmp
 vendor

@@ -10,8 +10,11 @@
   "scripts": {
     "prepare:wasm": "node tools/copy-wasm.mjs",
     "gen:unicode": "node tools/gen-unicode.mjs",
-    "build": "pnpm -r --workspace-concurrency=1 run build",
+    "corpus:conjuncts": "node tools/corpus-conjuncts.ts",
+    "corpus:update": "node tools/corpus-update.ts",
+    "build": "pnpm prepare:wasm && pnpm -r --filter './packages/*' run build",
     "test": "vitest run",
+    "test:ci": "bash tools/ci-image/run.sh node node_modules/vitest/vitest.mjs run",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "biome check .",
     "format": "biome check --write ."
@@ -29,6 +32,7 @@
     "pdfjs-dist": "6.5.438",
     "pixelmatch": "8.0.0",
     "pngjs": "7.0.0",
+    "publint": "^0.3.25",
     "tsup": "9.0.0",
     "typescript": "7.1.2",
     "vitest": "5.1.2"

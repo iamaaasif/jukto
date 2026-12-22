@@ -5,6 +5,32 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup && node ../../tools/build-types.mjs"
+  },
   "peerDependencies": {
     "@cantoo/pdf-lib": "^2.11.0",
     "@jukto/core": "workspace:^",
@@ -17,5 +43,8 @@
     "pdf-lib": {
       "optional": true
     }
+  },
+  "devDependencies": {
+    "@jukto/core": "workspace:*"
   }
 }
