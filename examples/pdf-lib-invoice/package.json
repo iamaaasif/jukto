@@ -1,0 +1,13 @@
+{
+  "name": "jukto-example-pdf-lib-invoice",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node invoice.js"
+  },
+  "dependencies": {
+    "@jukto/core": "^0.1.0",
+    "@jukto/pdf-lib": "^0.1.0",
+    "pdf-lib": "^1.17.1"
+  }
+}

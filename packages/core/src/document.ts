@@ -59,6 +59,8 @@ export interface DocumentHost {
   preload(): Promise<void>;
   /** The subsetter, once it is loaded. */
   subsetter(): Subsetter | undefined;
+  /** Tells the user about characters that no font has. */
+  reportMissing(codePoints: readonly number[]): void;
 }
 
 const KEY = /^[A-Za-z0-9_.-]+$/;
@@ -143,6 +145,7 @@ export class JuktoDocument {
         keyOf,
       );
     }
+    this.#host.reportMissing(layout.missing);
     return {
       operators,
       fonts: [...used.values()],

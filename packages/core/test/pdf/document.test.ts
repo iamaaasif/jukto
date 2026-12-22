@@ -278,3 +278,25 @@ test('says which font is damaged when its outlines cannot be read', async () => 
   );
   own.dispose();
 });
+
+test('warns once about every character that shows as an empty box', async () => {
+  const warnings: string[] = [];
+  const own = await createJukto({ onWarning: (message) => warnings.push(message) });
+  own.registerFont('Bangla', fontBytes('Noto Sans Bengali'));
+  const options = { font: 'Bangla', size: 10, fontKey: () => 'F' };
+  const doc = own.createDocument();
+  doc.drawText('গ্রেড: A+', 0, 0, options);
+  doc.drawText('A, আবার A', 0, 0, options);
+  expect(warnings).toEqual([
+    '"A" (U+0041) shows as an empty box: neither the chosen font nor a fallback has it. ' +
+      'Register a font that does with { fallback: true }.',
+  ]);
+  own.registerFont('Latin', fontBytes('Noto Sans'), { fallback: true });
+  own.createDocument().drawText('B', 0, 0, options);
+  // Text that is only measured is not reported, and odd input cannot flood the log.
+  own.measure('Ω', options);
+  for (let i = 0; i < 300; i++) doc.drawText(String.fromCodePoint(0x4e00 + i), 0, 0, options);
+  expect(warnings).toHaveLength(101);
+  expect(warnings.at(-1)).toContain('no further');
+  own.dispose();
+});

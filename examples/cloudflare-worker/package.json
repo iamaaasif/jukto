@@ -1,0 +1,17 @@
+{
+  "name": "jukto-example-cloudflare-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@jukto/core": "^0.1.0",
+    "@jukto/pdf-lib": "^0.1.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

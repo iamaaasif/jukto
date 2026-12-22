@@ -1,0 +1,17 @@
+{
+  "name": "jukto-example-nextjs-receipt",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@jukto/core": "^0.1.0",
+    "@jukto/pdf-lib": "^0.1.0",
+    "next": "^16.5.0",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  }
+}

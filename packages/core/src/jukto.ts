@@ -20,6 +20,8 @@ import { HarfBuzz } from './wasm/harfbuzz.ts';
 import { loadModule } from './wasm/source.ts';
 
 const DEFAULT_CACHE_SIZE = 2048;
+/** Odd input could give a warning for every character there is. */
+const MAX_REPORTED = 100;
 const DEFAULT_MAX_FONT_BYTES = 30 * 1024 * 1024;
 const DEFAULT_MAX_TEXT_LENGTH = 1_000_000;
 
@@ -35,6 +37,7 @@ export class Jukto {
   #subsetter: Promise<Subsetter> | undefined;
   #loadedSubsetter: Subsetter | undefined;
   #warnedWhole = false;
+  readonly #reported = new Set<number>();
   #disposed = false;
 
   /** @internal Use {@link createJukto}. */
@@ -50,6 +53,21 @@ export class Jukto {
 
   #warn(message: string): void {
     (this.#options.onWarning ?? ((m) => console.warn(`[jukto] ${m}`)))(message);
+  }
+
+  /** Reports each character once, and no more than {@link MAX_REPORTED} of them. */
+  #reportMissing(codePoints: readonly number[]): void {
+    for (const codePoint of codePoints) {
+      if (this.#reported.size > MAX_REPORTED || this.#reported.has(codePoint)) continue;
+      this.#reported.add(codePoint);
+      this.#warn(
+        this.#reported.size > MAX_REPORTED
+          ? 'There are more characters without a glyph; no further ones are reported.'
+          : `"${String.fromCodePoint(codePoint)}" (U+${codePoint.toString(16).toUpperCase().padStart(4, '0')}) shows as ` +
+              'an empty box: neither the chosen font nor a fallback has it. ' +
+              'Register a font that does with { fallback: true }.',
+      );
+    }
   }
 
   /**
@@ -185,6 +203,7 @@ export class Jukto {
         }
         return this.#loadedSubsetter;
       },
+      reportMissing: (codePoints: readonly number[]) => this.#reportMissing(codePoints),
     };
     return new JuktoDocument(host, options);
   }

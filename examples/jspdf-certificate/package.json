@@ -1,0 +1,17 @@
+{
+  "name": "jukto-example-jspdf-certificate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@jukto/core": "^0.1.0",
+    "@jukto/jspdf": "^0.1.0",
+    "jspdf": "^4.2.1"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}

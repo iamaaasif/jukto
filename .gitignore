@@ -11,3 +11,5 @@ vendor
 .golden-review
 .phpunit.cache
 .corpus-pdfs
+.example-pdfs
+.example-site
