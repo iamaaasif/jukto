@@ -2,6 +2,5 @@ packages:
   - packages/*
   - examples/*
   - docs
-onlyBuiltDependencies:
-  - esbuild
-  - "@biomejs/biome"
+allowBuilds:
+  esbuild: true

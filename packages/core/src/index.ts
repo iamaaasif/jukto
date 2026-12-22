@@ -4,6 +4,7 @@ export type { FontFormat, FontHandle } from './fonts/font.ts';
 export type { Direction } from './itemize/itemize.ts';
 export { createJukto, type Jukto } from './jukto.ts';
 export type { PdfDict, PdfObject, PdfValue } from './pdf/font-objects.ts';
+export { formatNumber } from './pdf/number.ts';
 export type {
   Align,
   JuktoOptions,

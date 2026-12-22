@@ -1,0 +1,21 @@
+{
+  "name": "@jukto/pdf-lib",
+  "version": "0.0.0",
+  "description": "Draw Bangla and other complex scripts with pdf-lib so they look right and copy right.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@cantoo/pdf-lib": "^2.11.0",
+    "@jukto/core": "workspace:^",
+    "pdf-lib": "^1.17.0"
+  },
+  "peerDependenciesMeta": {
+    "@cantoo/pdf-lib": {
+      "optional": true
+    },
+    "pdf-lib": {
+      "optional": true
+    }
+  }
+}
