@@ -11,6 +11,6 @@
       "@jukto/server": ["./packages/server/src/index.ts"]
     }
   },
-  "include": ["packages/*/src", "packages/*/test", "tests"],
+  "include": ["packages/*/src", "packages/*/test", "tests", "tools/*.ts"],
   "exclude": ["tests/consumer"]
 }

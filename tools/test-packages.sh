@@ -21,6 +21,8 @@ JSON
 cd "$work"
 npm install --no-audit --no-fund --loglevel=error --prefer-offline
 ln -s "$root/fonts" fonts
+mkdir -p node_modules/@types
+cp -rL "$root/node_modules/@types/pdfkit" node_modules/@types/
 node esm.mjs
 node cjs.cjs
 for file in types.mts types.cts; do

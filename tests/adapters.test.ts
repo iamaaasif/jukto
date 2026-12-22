@@ -2,9 +2,11 @@ import type { Jukto } from '@jukto/core';
 import type { PNG } from 'pngjs';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { ADAPTERS } from './support/adapters.ts';
-import { loadCorpus, loadExpected } from './support/corpus.ts';
+import { type CorpusCase, loadCorpus, loadExpected } from './support/corpus.ts';
 import { corpusJukto } from './support/draw.ts';
 import { hasTool, mupdfPages, pdfjsPages, popplerPages, validityProblems } from './support/extract.ts';
+import { GOLDEN_DPI, hashOf, readGolden, readReviews } from './support/golden.ts';
+import { skiaImage } from './support/reference.ts';
 import { difference, inkOf, pdfjsImages, popplerImages, stray } from './support/render.ts';
 
 const cases = loadCorpus();
@@ -20,11 +22,9 @@ const reversed = (text: string): string =>
     .join('\n');
 
 let jukto: Jukto;
-let reference: PNG[];
+const drawWith = (name: string): Promise<Uint8Array> => (ADAPTERS[name] as (typeof ADAPTERS)[string])(jukto, cases);
 beforeAll(async () => {
   jukto = await corpusJukto();
-  const pdf = await (ADAPTERS['pdf-lib'] as (typeof ADAPTERS)[string])(jukto, cases);
-  reference = popplerImages(pdf, 96);
 }, 60_000);
 afterAll(() => jukto.dispose());
 
@@ -52,7 +52,7 @@ function expectText(pages: string[], reader?: 'mupdf'): void {
 describe.each(Object.keys(ADAPTERS))('every corpus case drawn through %s', (name) => {
   let pdf: Uint8Array;
   beforeAll(async () => {
-    pdf = await (ADAPTERS[name] as (typeof ADAPTERS)[string])(jukto, cases);
+    pdf = await drawWith(name);
   }, 60_000);
 
   test('is a valid PDF', () => {
@@ -63,21 +63,44 @@ describe.each(Object.keys(ADAPTERS))('every corpus case drawn through %s', (name
   test('copies back exactly from pdf.js', async () => expectText(await pdfjsPages(pdf)));
   test.skipIf(!hasTool('mutool'))('copies back exactly from MuPDF', () => expectText(mupdfPages(pdf), 'mupdf'));
 
-  test('looks the same as through the other libraries', () => {
-    const images = popplerImages(pdf, 96);
+  test('looks like the golden images', () => {
+    const images = popplerImages(pdf, GOLDEN_DPI);
     expect(images).toHaveLength(cases.length);
     images.forEach((image, i) => {
-      expect(inkOf(image), cases[i]?.id).toBeGreaterThan(100);
-      expect(difference(image, reference[i] as PNG), cases[i]?.id).toBeLessThan(0.001);
+      const { id } = cases[i] as CorpusCase;
+      const golden = readGolden(id);
+      expect(golden, `${id} has no golden image; run pnpm golden:update ${id}`).toBeDefined();
+      expect(inkOf(image), id).toBeGreaterThan(100);
+      expect(difference(image, golden as PNG), id).toBeLessThan(0.001);
     });
   }, 30_000);
 });
 
-test('poppler and pdf.js draw the same shapes', async () => {
-  const pdf = await (ADAPTERS['pdf-lib'] as (typeof ADAPTERS)[string])(jukto, cases);
-  const images = await pdfjsImages(pdf, 96);
+test('pdf.js draws the same shapes as poppler', async () => {
+  const images = await pdfjsImages(await drawWith('pdf-lib'), GOLDEN_DPI);
   const wrong = images
-    .map((image, i) => ({ id: cases[i]?.id, stray: stray(image, reference[i] as PNG) }))
+    .map((image, i) => {
+      const { id } = cases[i] as CorpusCase;
+      return { id, stray: stray(image, readGolden(id) as PNG) };
+    })
     .filter((r) => r.stray > 0.01);
   expect(wrong).toEqual([]);
 }, 60_000);
+
+// Skia uses optical sizes, ignores the language and drops kerning next to
+// spaces, which moves the glyphs of these cases a little. hb-shape.test.ts
+// covers them.
+const SKIA_DIFFERS = /^(la-inter|ko-cid|ar-mixed|bn-(conjuncts-)?baloo.*)$/;
+
+test('golden images show what Skia, the text engine of Chrome, draws', () => {
+  const wrong = cases
+    .map((c) => ({ id: c.id, stray: stray(skiaImage(jukto, c, GOLDEN_DPI), readGolden(c.id) as PNG) }))
+    .filter((r) => r.stray > (SKIA_DIFFERS.test(r.id) ? 0.2 : 0.001));
+  expect(wrong).toEqual([]);
+}, 60_000);
+
+test('reviews name a reader and still belong to the image', () => {
+  for (const [id, review] of Object.entries(readReviews())) {
+    expect(review, id).toMatchObject({ sha256: hashOf(id), reviewer: expect.stringMatching(/\S/) });
+  }
+});
