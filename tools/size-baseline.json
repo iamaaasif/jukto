@@ -1,0 +1,8 @@
+{
+  "@jukto/core": 39255,
+  "harfbuzz.wasm": 181302,
+  "harfbuzz-subset.wasm": 276871,
+  "@jukto/pdf-lib": 1648,
+  "@jukto/jspdf": 2579,
+  "@jukto/pdfkit": 2849
+}

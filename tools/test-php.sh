@@ -27,6 +27,7 @@ for version in "${@:-8.3}"; do
   docker image inspect "jukto-php:$version" >/dev/null 2>&1 ||
     docker build -q --build-arg "PHP=$version" -t "jukto-php:$version" tools/php-image
   docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -e COMPOSER_CACHE_DIR=/tmp/composer \
+    -e FUZZ_RUNS -e FUZZ_SEED \
     -e "JUKTO_TEST_SERVER=http://127.0.0.1:$port" -e "JUKTO_TEST_TOKEN=$JUKTO_TOKEN" \
     -v "$HOME/.cache/jukto-composer:/tmp/composer" -v "$copy:/work" -w /work/php/dompdf "jukto-php:$version" \
     sh -c "${DOMPDF:+composer config policy.advisories.block false &&} composer update -q --no-interaction --no-progress --ignore-platform-req=php+ ${DOMPDF:+--with dompdf/dompdf:$DOMPDF} &&
