@@ -1,4 +1,4 @@
-import { JuktoError } from './errors.ts';
+import { JuktoError, JuktoFontError } from './errors.ts';
 import type { Font, FontHandle } from './fonts/font.ts';
 import { FontUsage } from './pdf/cids.ts';
 import { type PdfObject, resourceObjects, sharedObjects } from './pdf/font-objects.ts';
@@ -187,18 +187,7 @@ export class JuktoDocument {
     for (const [font, { id, usage }] of this.#fonts) {
       const subsetter = this.#subset && font.embedding.subsetting ? this.#host.subsetter() : undefined;
       const subset = subsetter !== undefined;
-      let file = subsetter
-        ? subsetter.subset(font.bytes, font.index, usage.glyphs, font.variable)
-        : extractFace(font.bytes, font.index);
-      if (font.format === 'cff') file = tableOf(file, 'CFF ') as Uint8Array;
-      let firstComposite = 0;
-      let bbox = font.bbox;
-      if (usage.composites.length > 0) {
-        const extended = addCompositeGlyphs(file, usage.composites);
-        file = extended.bytes;
-        firstComposite = extended.firstGid;
-        bbox = extended.bbox;
-      }
+      const { file, firstComposite, bbox } = fontFile(font, usage, subsetter);
       const baseFont = subset ? `${subsetTag(font.postScriptName, usage)}+${font.postScriptName}` : font.postScriptName;
       const shared = sharedObjects(font, id, baseFont, file, bbox);
       usage.resources.forEach((table, i) => {
@@ -211,6 +200,27 @@ export class JuktoDocument {
       });
     }
     return out;
+  }
+}
+
+/** The font file to embed, with the glyphs that were composed while drawing. */
+function fontFile(
+  font: Font,
+  usage: FontUsage,
+  subsetter: Subsetter | undefined,
+): { file: Uint8Array; firstComposite: number; bbox: Font['bbox'] } {
+  let file = subsetter?.subset(font.bytes, font.index, usage.glyphs, font.variable);
+  try {
+    file ??= extractFace(font.bytes, font.index);
+    if (font.format === 'cff') file = tableOf(file, 'CFF ') as Uint8Array;
+    if (usage.composites.length === 0) return { file, firstComposite: 0, bbox: font.bbox };
+    const { bytes, firstGid, bbox } = addCompositeGlyphs(file, usage.composites);
+    return { file: bytes, firstComposite: firstGid, bbox };
+  } catch (cause) {
+    // HarfBuzz reads around damaged tables; the code here runs into their end.
+    throw new JuktoFontError('FONT_INVALID', `Font "${font.name}" cannot be embedded: its outlines are damaged`, {
+      cause,
+    });
   }
 }
 

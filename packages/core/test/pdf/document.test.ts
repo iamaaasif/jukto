@@ -260,3 +260,21 @@ test('the font descriptor says whether a font is italic or has a fixed pitch', a
   expect(await flags(-12.5, 0)).toEqual([4 | 64, -12.5]);
   expect(await flags(0, 1)).toEqual([4 | 1, 0]);
 });
+
+test('says which font is damaged when its outlines cannot be read', async () => {
+  const own = await createJukto();
+  // The outlines are said to start right before the end of the file.
+  const bytes = fontBytes('Noto Sans Bengali').slice();
+  const directory = new DataView(bytes.buffer);
+  for (let at = 12; at < 12 + directory.getUint16(4) * 16; at += 16) {
+    const tag = String.fromCharCode(...bytes.subarray(at, at + 4));
+    if (tag === 'glyf') directory.setUint32(at + 8, bytes.length - 8);
+  }
+  own.registerFont('Cut short', bytes);
+  const doc = own.createDocument({ subset: false });
+  doc.drawText('ক্ষুদ্র', 0, 0, { font: 'Cut short', size: 10, fontKey: () => 'F' });
+  await expect(doc.finalize()).rejects.toThrow(
+    expect.objectContaining({ code: 'FONT_INVALID', message: expect.stringContaining('"Cut short"') }),
+  );
+  own.dispose();
+});
