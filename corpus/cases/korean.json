@@ -1,0 +1,6 @@
+{
+  "script": "Hang",
+  "language": "ko",
+  "font": "Noto Sans KR",
+  "cases": [{ "id": "ko-cid", "text": "한국어 영수증 합계\nKorea 0123456789" }]
+}

@@ -1,0 +1,10 @@
+{
+  "script": "Latn",
+  "language": "en",
+  "font": "Noto Sans",
+  "cases": [
+    { "id": "la-kerning", "text": "AVATAR Wave To Ty LT Yo P. T.\noffice affluent flow fjord\nTotal: $1,234.50 (incl. 15% VAT)" },
+    { "id": "la-inter", "font": "Inter", "features": { "tnum": true }, "text": "Invoice AV 0123456789\nPayment due within 30 days." },
+    { "id": "la-marks", "text": "Zoë naïve café résumé Åse\ne\u0301 a\u0308 n\u0303 (combining)" }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "script": "Hebr",
+  "language": "he",
+  "font": ["Noto Sans Hebrew", "Noto Sans"],
+  "cases": [{ "id": "he-basic", "text": "שלום עולם\nחשבונית מס קבלה\nתודה רבה ולהתראות" }]
+}
