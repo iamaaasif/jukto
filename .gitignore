@@ -10,3 +10,4 @@ test-results
 vendor
 .golden-review
 .phpunit.cache
+.corpus-pdfs

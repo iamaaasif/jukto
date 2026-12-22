@@ -29,7 +29,7 @@ beforeAll(async () => {
 afterAll(() => jukto.dispose());
 
 /** Compares page by page and reports every wrong case at once. */
-function expectText(pages: string[], reader?: 'mupdf'): void {
+function expectText(pages: string[], reader?: 'mupdf' | 'pdf.js in dompdf'): void {
   expect(pages).toHaveLength(cases.length);
   const wrong: string[] = [];
   cases.forEach((c, i) => {
@@ -43,6 +43,10 @@ function expectText(pages: string[], reader?: 'mupdf'): void {
       if (c.script === 'Arab' || c.script === 'Hebr') want = reversed(want);
       loosely ||= c.id === 'bn-otf';
     }
+    // pdf.js ignores the widths of glyphs that only copy as marks, which a CFF
+    // font cannot avoid, and so loses its place. dompdf starts a new text object
+    // at every font change, and pdf.js takes the correction there for a space.
+    if (reader === 'pdf.js in dompdf') loosely ||= c.id === 'bn-otf';
     if (loosely) [want, got] = [charactersOf(want), charactersOf(got)];
     if (want !== got) wrong.push(`${c.id}: ${JSON.stringify(got)} instead of ${JSON.stringify(want)}`);
   });
@@ -60,7 +64,8 @@ describe.each(Object.keys(ADAPTERS))('every corpus case drawn through %s', (name
   });
 
   test('copies back exactly from poppler', () => expectText(popplerPages(pdf)));
-  test('copies back exactly from pdf.js', async () => expectText(await pdfjsPages(pdf)));
+  test('copies back exactly from pdf.js', async () =>
+    expectText(await pdfjsPages(pdf), name.startsWith('dompdf') ? 'pdf.js in dompdf' : undefined));
   test.skipIf(!hasTool('mutool'))('copies back exactly from MuPDF', () => expectText(mupdfPages(pdf), 'mupdf'));
 
   test('looks like the golden images', () => {

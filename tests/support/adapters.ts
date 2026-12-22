@@ -1,3 +1,4 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as fork from '@cantoo/pdf-lib';
 import type { Jukto } from '@jukto/core';
 import { applyJukto as applyToJsPdf } from '@jukto/jspdf';
@@ -78,3 +79,11 @@ export const ADAPTERS: Record<string, Draw> = {
     return new Uint8Array(Buffer.concat(parts));
   },
 };
+
+// `tools/test-php.sh` leaves what dompdf drew here, once per PHP version and
+// way of shaping.
+const drawn = new URL('../../.corpus-pdfs/', import.meta.url);
+export const PHP_FILES = existsSync(drawn) ? readdirSync(drawn).filter((name) => name.endsWith('.pdf')) : [];
+for (const name of PHP_FILES) {
+  ADAPTERS[name.replace('.pdf', '')] = async () => new Uint8Array(readFileSync(new URL(name, drawn)));
+}

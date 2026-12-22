@@ -1,0 +1,406 @@
+{
+ "ar-basic": {
+  "font1:file": "ba8e630d6a051c8a",
+  "font1:descriptor": "8c7f56c2d9fd7f1f",
+  "font1:gids": "513c70be7944a42e",
+  "font1:unicode": "840fbac98926c027",
+  "font1:cidfont": "7f6d6bcd3bf2ae10",
+  "font1": "ba9d599972cb4f72"
+ },
+ "ar-vocalised": {
+  "font1:file": "8832d9e52a01435d",
+  "font1:descriptor": "ea6058325ccbec66",
+  "font1:gids": "65539b67306dfd84",
+  "font1:unicode": "ce49b00c2a312530",
+  "font1:cidfont": "8e2aceb5704fffe2",
+  "font1": "df8c51030a58d493"
+ },
+ "ar-mixed": {
+  "font1:file": "18254c65d64f7a18",
+  "font1:descriptor": "ed659039b1fcd238",
+  "font1:gids": "0fb6f6f0af382557",
+  "font1:unicode": "15296b42bf55dbc8",
+  "font1:cidfont": "70e18ab9bac62274",
+  "font1": "86f56f62ab3600a2",
+  "font2:file": "5ab0dddeda0f0f3d",
+  "font2:descriptor": "c961d69e5a45de1e",
+  "font2:gids": "ed8fa8ab04fb2a0b",
+  "font2:unicode": "48b071ce592f0dab",
+  "font2:cidfont": "86abe3a396651d3e",
+  "font2": "6e5dbcb82d8aaf5c"
+ },
+ "ar-paragraph": {
+  "font1:file": "513835fc261d75bc",
+  "font1:descriptor": "f1e5bebf5f7c3a07",
+  "font1:gids": "716d5f01298ea45c",
+  "font1:unicode": "577c2440a77f0102",
+  "font1:cidfont": "85b245d3623fcb4e",
+  "font1": "ec1d7c6df8d24505"
+ },
+ "bn-conjuncts-noto-sans-bengali-1": {
+  "font1:file": "60546aaac265c68a",
+  "font1:descriptor": "4814297fd8028f20",
+  "font1:gids": "4a9cf5b339d3c2ac",
+  "font1:unicode": "0b985d3a86494a9d",
+  "font1:cidfont": "031b1f1c23d1af41",
+  "font1": "d608ff15ae2505df"
+ },
+ "bn-conjuncts-noto-sans-bengali-2": {
+  "font1:file": "9d1d637dd9e16ba6",
+  "font1:descriptor": "b6b7ad87791946a2",
+  "font1:gids": "2add101c00ad8b44",
+  "font1:unicode": "9cbdf7c0becfa952",
+  "font1:cidfont": "c46f1cc211f5b8fc",
+  "font1": "f31ff3a6a6cc7df1"
+ },
+ "bn-conjuncts-noto-sans-bengali-3": {
+  "font1:file": "f48b637498051a71",
+  "font1:descriptor": "77c2a4381e9d146d",
+  "font1:gids": "ff011a93803de2f3",
+  "font1:unicode": "097727d0cf838604",
+  "font1:cidfont": "1263018d17b628a9",
+  "font1": "077d57c974fdf71d"
+ },
+ "bn-conjuncts-noto-serif-bengali-1": {
+  "font1:file": "1f8eac8dde2e2f60",
+  "font1:descriptor": "e49581122e02a38d",
+  "font1:gids": "293ea3fb3caf1f20",
+  "font1:unicode": "0b985d3a86494a9d",
+  "font1:cidfont": "81585dc498487d51",
+  "font1": "33cd00dadf8369e8"
+ },
+ "bn-conjuncts-noto-serif-bengali-2": {
+  "font1:file": "4cfd34abedf2f5b7",
+  "font1:descriptor": "762a55bb172743df",
+  "font1:gids": "1d8e5474532d83cf",
+  "font1:unicode": "9cbdf7c0becfa952",
+  "font1:cidfont": "6d2a3841d259c848",
+  "font1": "0a406b03ab41b86f"
+ },
+ "bn-conjuncts-noto-serif-bengali-3": {
+  "font1:file": "9ffb1b474c10e2db",
+  "font1:descriptor": "9c251688bf01a52d",
+  "font1:gids": "0ed02ddaab2e2e84",
+  "font1:unicode": "097727d0cf838604",
+  "font1:cidfont": "f99577b89cf0aa81",
+  "font1": "b8788ff1f49fc115"
+ },
+ "bn-conjuncts-hind-siliguri-1": {
+  "font1:file": "965dbc52647bb52a",
+  "font1:descriptor": "4636e49ceb707761",
+  "font1:gids": "36ae0bef953b2fd4",
+  "font1:unicode": "77f97cfcbc696601",
+  "font1:cidfont": "3f6a6fb8006736f0",
+  "font1": "e296c3de01db353b"
+ },
+ "bn-conjuncts-hind-siliguri-2": {
+  "font1:file": "140cdfc905a98ffd",
+  "font1:descriptor": "326849b256165ff9",
+  "font1:gids": "8dbf3905c340f86c",
+  "font1:unicode": "81a873ce68f72a69",
+  "font1:cidfont": "216bff9c7eb677a4",
+  "font1": "fbc2d5357097bfcb"
+ },
+ "bn-conjuncts-hind-siliguri-3": {
+  "font1:file": "d6d65f88a05f7835",
+  "font1:descriptor": "615338a428fcedca",
+  "font1:gids": "a9c6777639bff5c8",
+  "font1:unicode": "e8a79f697942a85f",
+  "font1:cidfont": "b92c7a80ceea0c2b",
+  "font1": "937b2efdc437ed16"
+ },
+ "bn-conjuncts-tiro-bangla-1": {
+  "font1:file": "605f92187c699bb9",
+  "font1:descriptor": "7320a628a58d05a3",
+  "font1:gids": "792a423bbc91017a",
+  "font1:unicode": "0745ce44f9d06e37",
+  "font1:cidfont": "f386be81adcd00b3",
+  "font1": "382b7f7a362e2d98"
+ },
+ "bn-conjuncts-tiro-bangla-2": {
+  "font1:file": "348b185931d31ac5",
+  "font1:descriptor": "72421c52f4a7346b",
+  "font1:gids": "444c37bf69bdad32",
+  "font1:unicode": "ec0990a7c78b29c3",
+  "font1:cidfont": "c61e8d4f1e19c0f9",
+  "font1": "84b2c346aeb25472"
+ },
+ "bn-conjuncts-tiro-bangla-3": {
+  "font1:file": "91616c9b4a078550",
+  "font1:descriptor": "87130fcaebd4a197",
+  "font1:gids": "2d194e488869854c",
+  "font1:unicode": "71fa34a3c7f5a4ab",
+  "font1:cidfont": "059915c5c9e29c85",
+  "font1": "af766db5d28926d5"
+ },
+ "bn-conjuncts-baloo-da-2-1": {
+  "font1:file": "da3c25ea250a462e",
+  "font1:descriptor": "42e36da3df819a34",
+  "font1:gids": "72d2b0cd6643b70e",
+  "font1:unicode": "718828f769a9510c",
+  "font1:cidfont": "dff5e1abe687cd1a",
+  "font1": "ecc1a987e1597e20"
+ },
+ "bn-conjuncts-baloo-da-2-2": {
+  "font1:file": "64c0aa250feb8428",
+  "font1:descriptor": "f7a237b77bd51920",
+  "font1:gids": "3bbff88bad6695bc",
+  "font1:unicode": "189efe1c87442299",
+  "font1:cidfont": "fe9f4a2540267a9a",
+  "font1": "ea0d6d9c8aace45a"
+ },
+ "bn-conjuncts-baloo-da-2-3": {
+  "font1:file": "3bd6903d6aa3c6c3",
+  "font1:descriptor": "d5e27d2480d67a99",
+  "font1:gids": "65e950d57e9b44a9",
+  "font1:unicode": "58b51e7479acfec9",
+  "font1:cidfont": "d7adf45da247bbae",
+  "font1": "734a9fe317030f7a"
+ },
+ "bn-spike": {
+  "font1:file": "2a91bc5e7191e34a",
+  "font1:descriptor": "51e19ec9159e2872",
+  "font1:gids": "d6ec27512a5ed10e",
+  "font1:unicode": "13f29b44c1d7e024",
+  "font1:cidfont": "8d4e6e3682fc20a6",
+  "font1": "b10af1ccbce8ec3a"
+ },
+ "bn-alphabet": {
+  "font1:file": "cc2843d269ef84e2",
+  "font1:descriptor": "9add83e365b9ee0c",
+  "font1:gids": "d3c05879075cb1ed",
+  "font1:unicode": "5f309bbd7ca70394",
+  "font1:cidfont": "7d06f78285fcfc11",
+  "font1": "cb4ee30ef9478e4b"
+ },
+ "bn-vowels": {
+  "font1:file": "3ebbecf653ae72c0",
+  "font1:descriptor": "0c5ff1d5828a9ea1",
+  "font1:gids": "994cb4f0db80a812",
+  "font1:unicode": "ea7d648c29831116",
+  "font1:cidfont": "7924da52d680a442",
+  "font1": "b6d04ab8a770c7e5"
+ },
+ "bn-phala-reph": {
+  "font1:file": "2cac77677366c188",
+  "font1:descriptor": "498eda02d2032c24",
+  "font1:gids": "76e536acec480bfd",
+  "font1:unicode": "cd316bcc68f45b6e",
+  "font1:cidfont": "226643b68b588c4e",
+  "font1": "098b0a259d46ffb9"
+ },
+ "bn-joiners": {
+  "font1:file": "d1f044050aca214f",
+  "font1:descriptor": "123d6e6fc63b094d",
+  "font1:gids": "f7de97e855428a95",
+  "font1:unicode": "f1692dd2b55cbbdc",
+  "font1:cidfont": "ae0c38d97d9eb34b",
+  "font1": "121a978979733da7"
+ },
+ "bn-digits": {
+  "font1:file": "a34f52014bd1d79d",
+  "font1:descriptor": "aa337e971c249f96",
+  "font1:gids": "104b35f6382f574a",
+  "font1:unicode": "5fb6da3777f1685d",
+  "font1:cidfont": "27306d259e8fff0e",
+  "font1": "e32d12f30cac64a5"
+ },
+ "bn-mixed": {
+  "font1:file": "ac47933a5a893d31",
+  "font1:descriptor": "60ba7a514f169367",
+  "font1:gids": "f31dfb883e2d1289",
+  "font1:unicode": "68518ac3ebd22ebe",
+  "font1:cidfont": "55020ac59298eabb",
+  "font1": "23de8c2e1ac42408",
+  "font2:file": "a46368d81c14a0e6",
+  "font2:descriptor": "570febc4b221c6c1",
+  "font2:gids": "4af3d9019765442c",
+  "font2:unicode": "6c2a07df4941ae04",
+  "font2:cidfont": "8950c3728dbd134d",
+  "font2": "bd1561835a214b79"
+ },
+ "bn-invoice": {
+  "font1:file": "f92e927456e0a976",
+  "font1:descriptor": "928531194444c2e2",
+  "font1:gids": "f44a2726f4758930",
+  "font1:unicode": "3af6ef23de83b401",
+  "font1:cidfont": "f1aab8d6a037597f",
+  "font1": "99b6b4586c37b057"
+ },
+ "bn-result": {
+  "font1:file": "3c7b558c8869d907",
+  "font1:descriptor": "26f0a247462d27a0",
+  "font1:gids": "2d0bb2e710e2c5d0",
+  "font1:unicode": "84356961b4a56013",
+  "font1:cidfont": "c5dc1e8013c0cbd6",
+  "font1": "428109b3811d8be0"
+ },
+ "bn-lab": {
+  "font1:file": "7e4d78e8a47e8c68",
+  "font1:descriptor": "93d83faf9ca75317",
+  "font1:gids": "3e9be21c8612d8f1",
+  "font1:unicode": "6f5fd15583b21636",
+  "font1:cidfont": "8f8931c752692786",
+  "font1": "d83b336d27c494f9"
+ },
+ "bn-news": {
+  "font1:file": "a936fbaebe5d8aed",
+  "font1:descriptor": "56ca7caf3c58679a",
+  "font1:gids": "b97a4246ce276577",
+  "font1:unicode": "f6e088257ccdf834",
+  "font1:cidfont": "3dae21701e515ef9",
+  "font1": "cde48a3950e1b85e"
+ },
+ "bn-spacing": {
+  "font1:file": "ecbe43089eb27459",
+  "font1:descriptor": "ec9ae229b994f06f",
+  "font1:gids": "d2e133096187460d",
+  "font1:unicode": "d8892a458bd46d59",
+  "font1:cidfont": "7acd759d1f976ecc",
+  "font1": "bff2aac167f96247"
+ },
+ "bn-serif": {
+  "font1:file": "a53924ee8c3c5723",
+  "font1:descriptor": "3d3471bc94291b3e",
+  "font1:gids": "eecc8e8edec04f3c",
+  "font1:unicode": "4fde5b0184348297",
+  "font1:cidfont": "3f38e2d077f517a6",
+  "font1": "d49dfdbf4f5fb3ee"
+ },
+ "bn-hind": {
+  "font1:file": "08c854e3e1ab3794",
+  "font1:descriptor": "d248cd8cda9dd6ff",
+  "font1:gids": "f2bb77db2142a8bf",
+  "font1:unicode": "4fde5b0184348297",
+  "font1:cidfont": "0640a4249f193879",
+  "font1": "009419f1a602de13"
+ },
+ "bn-tiro": {
+  "font1:file": "919fc64c08d73c3e",
+  "font1:descriptor": "d5923cc801c1f430",
+  "font1:gids": "a950279e59040280",
+  "font1:unicode": "4fde5b0184348297",
+  "font1:cidfont": "50efd59fd15fadb0",
+  "font1": "5b9dfa26bb13fd05"
+ },
+ "bn-baloo": {
+  "font1:file": "17eab98d15040ebe",
+  "font1:descriptor": "8b093a0f0d9f1bd7",
+  "font1:gids": "2db1c9cd8c35b241",
+  "font1:unicode": "4fde5b0184348297",
+  "font1:cidfont": "2d88f25af7fb8b30",
+  "font1": "81e6f06bd865c583"
+ },
+ "bn-otf": {
+  "font1:file": "c30afe48db9eb074",
+  "font1:descriptor": "93be6649942af842",
+  "font1:unicode": "2e7f2d95822b79a0",
+  "font1:cidfont": "487bf9ae4172e5c9",
+  "font1": "b9ef5ce55d177441",
+  "font1_1:unicode": "4efa68df46f0ee63",
+  "font1_1:cidfont": "7de97880d6e0c587",
+  "font1_1": "beb944f1b03a3d26",
+  "font1_2:unicode": "acb43737a6919350",
+  "font1_2:cidfont": "7d18bf554e92611c",
+  "font1_2": "ae18563417f5fbaa",
+  "font2:file": "9aae14ac086f5c4c",
+  "font2:descriptor": "951ae720c78fdf37",
+  "font2:gids": "33ed7d9a9f4e9209",
+  "font2:unicode": "e4c048400ecac431",
+  "font2:cidfont": "c66b339a3423a8f8",
+  "font2": "f78f787f3e4abe71"
+ },
+ "hi-basic": {
+  "font1:file": "f0cbeeb3a44837a7",
+  "font1:descriptor": "99f56d3108f70afd",
+  "font1:gids": "76e9c7e51f9887aa",
+  "font1:unicode": "9f62dafb5b5d3710",
+  "font1:cidfont": "37ee484a2a07a0f8",
+  "font1": "af47efb7dec4c6bb"
+ },
+ "hi-invoice": {
+  "font1:file": "942410415a90e667",
+  "font1:descriptor": "26532722ecf2d4f3",
+  "font1:gids": "427cd93463c3f313",
+  "font1:unicode": "76d1573b89e5ac0b",
+  "font1:cidfont": "4b50dc328b4e7cbc",
+  "font1": "11fb43db84fc9f60",
+  "font2:file": "cf6ab32d1e9d3267",
+  "font2:descriptor": "9055c1870c53f5e3",
+  "font2:gids": "af25532225ca68aa",
+  "font2:unicode": "a88430578f08ac6f",
+  "font2:cidfont": "e5ba2dff9e71efc6",
+  "font2": "35a8a9560ee59b11"
+ },
+ "he-basic": {
+  "font1:file": "b369f603e92a0ea6",
+  "font1:descriptor": "92cde4764255cfb2",
+  "font1:gids": "c04625765d809b52",
+  "font1:unicode": "4cd0aafac36d6286",
+  "font1:cidfont": "fa23acb070a516d2",
+  "font1": "480ea0e7560571b0"
+ },
+ "ko-cid": {
+  "font1:file": "05ae28427faee3b9",
+  "font1:descriptor": "b0d3d2190b1ded5e",
+  "font1:unicode": "1df268a82c9322bc",
+  "font1:cidfont": "30174fe152ac4efa",
+  "font1": "7d0bbeaf61f4a119"
+ },
+ "la-kerning": {
+  "font1:file": "af1b1702648961b5",
+  "font1:descriptor": "8d7363f12b1ea403",
+  "font1:gids": "ca9b0357044a5622",
+  "font1:unicode": "cad248f149a5dbe1",
+  "font1:cidfont": "bc141fbb81ffff8d",
+  "font1": "940778549e5afd5b"
+ },
+ "la-inter": {
+  "font1:file": "65f1292d6d2d0d63",
+  "font1:descriptor": "8849a332366eb9f5",
+  "font1:gids": "6e5b2ad1630a7300",
+  "font1:unicode": "b63a11c3f9b330e8",
+  "font1:cidfont": "e8038cc47777e143",
+  "font1": "3454b612d38c6743"
+ },
+ "la-marks": {
+  "font1:file": "53db0f0af9e85dc3",
+  "font1:descriptor": "bde017ac2de0b312",
+  "font1:gids": "f69a219c5da330a3",
+  "font1:unicode": "53fd98336a24da3a",
+  "font1:cidfont": "41dbec8637485e36",
+  "font1": "5b2fa2570ab04b7c"
+ },
+ "ta-basic": {
+  "font1:file": "a226b6e27cace4bf",
+  "font1:descriptor": "62cf0c3b95113a33",
+  "font1:gids": "4f7246261faf884e",
+  "font1:unicode": "53d815898470494b",
+  "font1:cidfont": "f502a7bcd2708a34",
+  "font1": "e03b350ee42c936d"
+ },
+ "ta-invoice": {
+  "font1:file": "a897ca12b33c7e76",
+  "font1:descriptor": "ad743f83e45d54b5",
+  "font1:gids": "9f99c368be2a6d7f",
+  "font1:unicode": "0b4a6cc9811192a2",
+  "font1:cidfont": "05e20e2bb0cd0ea7",
+  "font1": "30d1b69f6ee1c2dc"
+ },
+ "th-basic": {
+  "font1:file": "f55b57906e1baddd",
+  "font1:descriptor": "a99ce24c937069a9",
+  "font1:gids": "2b5e033ee0e7b1d2",
+  "font1:unicode": "2e7d24ebf4f24e00",
+  "font1:cidfont": "dff82e48c5904f9c",
+  "font1": "e362311f0b3d97bd"
+ },
+ "th-paragraph": {
+  "font1:file": "11e5a6bc31885d92",
+  "font1:descriptor": "2f7b81a6692ba3e7",
+  "font1:gids": "0c0a1df0f6c5f6c1",
+  "font1:unicode": "a75a463f2fb26ac2",
+  "font1:cidfont": "eac34033b3bb9a79",
+  "font1": "c46b8dc7f8e77ba0"
+ }
+}

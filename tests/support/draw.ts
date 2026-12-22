@@ -1,5 +1,12 @@
-import { createJukto, type FontHandle, type Jukto, type LayoutOptions } from '../../packages/core/src/index.ts';
-import type { CorpusCase, ExpectedCase } from './corpus.ts';
+import { createHash } from 'node:crypto';
+import {
+  createJukto,
+  type FontHandle,
+  type Jukto,
+  type LayoutOptions,
+  serializePdfValue,
+} from '../../packages/core/src/index.ts';
+import { type CorpusCase, type ExpectedCase, PAGE } from './corpus.ts';
 import { FONT_FILES, type FontName, fontBytes } from './fonts.ts';
 
 const NAMES = Object.keys(FONT_FILES) as FontName[];
@@ -45,4 +52,25 @@ export function describeCase(jukto: Jukto, c: CorpusCase, x: number, y: number):
     })),
     operators: result.operators,
   };
+}
+
+/**
+ * Fingerprints of the font objects a case ends up with. The PHP writer has to
+ * build the same ones, byte for byte.
+ */
+export async function describeObjects(jukto: Jukto, c: CorpusCase): Promise<Record<string, string>> {
+  const doc = jukto.createDocument();
+  doc.drawText(c.text, PAGE.x, PAGE.y, { ...optionsOf(c), fontKey });
+  const out: Record<string, string> = {};
+  for (const { objects } of await doc.finalize()) {
+    for (const { id, dict, stream } of objects) {
+      const syntax = serializePdfValue({ dict }, (ref) => `${ref} R`);
+      out[id] = createHash('sha256')
+        .update(`${syntax}\n`)
+        .update(stream ?? '')
+        .digest('hex')
+        .slice(0, 16);
+    }
+  }
+  return out;
 }

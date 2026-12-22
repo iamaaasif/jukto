@@ -1,8 +1,8 @@
 // Regenerates corpus/expected. Run it on purpose, read the diff, and say in the
 // commit why the expected output changed.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { expectedUrl, loadCorpus, PAGE } from '../tests/support/corpus.ts';
-import { corpusJukto, describeCase } from '../tests/support/draw.ts';
+import { expectedUrl, loadCorpus, objectsUrl, PAGE } from '../tests/support/corpus.ts';
+import { corpusJukto, describeCase, describeObjects } from '../tests/support/draw.ts';
 
 const dir = new URL('../corpus/expected/', import.meta.url);
 mkdirSync(dir, { recursive: true });
@@ -18,4 +18,8 @@ for (const c of cases) {
   );
   writeFileSync(expectedUrl(c.id), `${json}\n`);
 }
+const objects = Object.fromEntries(
+  await Promise.all(cases.map(async (c) => [c.id, await describeObjects(jukto, c)] as const)),
+);
+writeFileSync(objectsUrl, `${JSON.stringify(objects, null, 1)}\n`);
 console.log(`${cases.length} cases written`);

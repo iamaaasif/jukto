@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import type { Jukto } from '@jukto/core';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { readTrueType } from '../packages/core/test/sfnt-tools.ts';
-import { loadCorpus, loadExpected, PAGE } from './support/corpus.ts';
-import { corpusJukto, describeCase, fontKey, optionsOf } from './support/draw.ts';
+import { loadCorpus, loadExpected, objectsUrl, PAGE } from './support/corpus.ts';
+import { corpusJukto, describeCase, describeObjects, fontKey, optionsOf } from './support/draw.ts';
 
 let jukto: Jukto;
 beforeAll(async () => {
@@ -39,6 +40,12 @@ describe('stored glyph runs and operators', () => {
       }
     }
   });
+});
+
+test('the font objects are the stored ones', async () => {
+  const stored = JSON.parse(readFileSync(objectsUrl, 'utf8'));
+  expect(Object.keys(stored)).toEqual(cases.map((c) => c.id));
+  for (const c of cases) expect(await describeObjects(jukto, c), c.id).toEqual(stored[c.id]);
 });
 
 test('the widths in the PDF equal the advances in the embedded fonts', async () => {

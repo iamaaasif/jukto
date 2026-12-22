@@ -71,6 +71,8 @@ export function loadCorpus(): CorpusCase[] {
 }
 
 export const expectedUrl = (id: string): URL => new URL(`expected/${id}.json`, DIR);
+/** Fingerprints of the font objects of every case, by case and object. */
+export const objectsUrl = new URL('objects.json', DIR);
 export const goldenPath = (id: string): string => fileURLToPath(new URL(`goldens/${id}.png`, DIR));
 
 export function loadExpected(id: string): ExpectedCase {
