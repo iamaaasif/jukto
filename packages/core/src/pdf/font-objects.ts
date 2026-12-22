@@ -57,10 +57,12 @@ export function sharedObjects(
   const scale = (n: number): number => Math.round((n * 1000) / font.unitsPerEm);
   const truetype = font.format === 'truetype';
   return [
-    // ISO 32000-1, 9.9: embedded font programs.
+    // ISO 32000-1, 9.9: embedded font programs. CFF outlines go in without the
+    // OpenType file around them: viewers built on FreeType (poppler, PDFium)
+    // would take the CIDs of a CID-keyed font for glyph IDs.
     {
       id: `${id}:file`,
-      dict: truetype ? { Length1: file.length } : { Subtype: 'OpenType' },
+      dict: truetype ? { Length1: file.length } : { Subtype: 'CIDFontType0C' },
       stream: file,
     },
     // ISO 32000-1, 9.8: font descriptors.

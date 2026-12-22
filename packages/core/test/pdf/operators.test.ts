@@ -77,15 +77,18 @@ describe('writeLine', () => {
   });
 
   test('moves only forward through right-to-left marks', () => {
-    const { ops, usage } = write('بَ', [glyph(7, 1, 0, 200, 50), glyph(5, 0, 800)], { rtl: true });
-    expect(ops).toContain('[<0001>] TJ\n1 Ts\n[<0002>] TJ\n0 Ts');
-    expect(usage.resources[0]?.get(1)).toMatchObject({ gid: 5, text: '\u064e', width: 200 });
-    expect(usage.resources[0]?.get(2)).toMatchObject({ gid: 7, text: 'ب', width: 600 });
+    const { ops, usage } = write('بَ', [glyph(7, 1, 0, 200, 50), glyph(5, 0, 800)], {
+      rtl: true,
+      use: { ...font, format: 'cff' },
+    });
+    expect(ops).toContain('[<0005>] TJ\n1 Ts\n[50 <0007>] TJ\n0 Ts');
+    expect(usage.resources[0]?.get(5)).toMatchObject({ text: '\u064e', width: 250 });
+    expect(usage.resources[0]?.get(7)).toMatchObject({ text: 'ب', width: 600 });
   });
 
   test('steps back when a glyph starts before the one it follows', () => {
     const { ops } = write('কখ', [glyph(1, 0, 100), glyph(2, 1, 600, -300)]);
-    expect(ops).toContain('[<0001> 200 <0002>] TJ');
+    expect(ops).toContain('[<0001> 201 <0002>] TJ');
   });
 
   test('keeps the own width of CFF glyphs for small differences only', () => {
@@ -97,6 +100,13 @@ describe('writeLine', () => {
     expect(usage.resources[1]?.get(1)?.width).toBe(400);
     expect(ops).toContain('[<0001> 10 <0002>');
     expect(ops).toContain('/F1_1 20 Tf\n');
+  });
+
+  test('never writes a glyph with text and no width, which makes pdf.js add a space', () => {
+    const cff = { ...font, format: 'cff' } as const;
+    const { ops, usage } = write('ব্র', [glyph(1, 0, 600), glyph(2, 1, 0, -601), glyph(3, 1, 0)], { use: cff });
+    expect([1, 2, 3].map((cid) => usage.resources[0]?.get(cid)?.width)).toEqual([1, 601, 1]);
+    expect(ops).toContain('[<0001> 2 <00020003>] TJ');
   });
 
   test('does not let rounding drift along a long line', () => {

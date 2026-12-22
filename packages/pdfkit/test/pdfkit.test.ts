@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJukto, type Jukto } from '@jukto/core';
 import PDFDocument from 'pdfkit';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { pdfjsText, popplerText, unpack, validityProblems } from '../../../tests/support/extract.ts';
 import { fontBytes } from '../../../tests/support/fonts.ts';
 import { difference, inkOf, popplerImage } from '../../../tests/support/render.ts';
@@ -138,9 +138,17 @@ describe('fonts opened by PDFKit', () => {
     expect(popplerText(pdf)).toBe('ক্ষুদ্র');
     const { create } = await import('fontkit');
     const light = create(buffer('Inter')) as unknown as { getVariation(axes: object): never };
-    const variation = await make((d) => d.font(light.getVariation({ wght: 700 })).text('Bold'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const variation = await make((d) =>
+      d
+        .font(light.getVariation({ wght: 700 }))
+        .text('Bold')
+        .text('again'),
+    );
+    expect(warn.mock.calls).toEqual([[expect.stringMatching(/PDFKit draws "Inter-Regular" itself.*variable font/)]]);
+    warn.mockRestore();
     expect(unpack(variation)).not.toContain('/ActualText');
-    expect(popplerText(variation)).toBe('Bold');
+    expect(popplerText(variation)).toBe('Bold\nagain');
   });
 
   test('still work in form fields', async () => {
@@ -189,13 +197,10 @@ describe('fonts registered with Jukto', () => {
   test('fill justified lines exactly', async () => {
     const pdf = await make(
       (d) =>
-        d
-          .font(BN)
-          .fontSize(16)
-          .text('মেসার্স ক্ষুদ্র উদ্যোক্তা স্টোর, ৪২ মিরপুর রোড, ধানমন্ডি, ঢাকা ১২০৫। পণ্যের বিবরণ', 60, 60, {
-            width: 200,
-            align: 'justify',
-          }),
+        d.font(BN).fontSize(16).text('মেসার্স ক্ষুদ্র উদ্যোক্তা স্টোর, ৪২ মিরপুর রোড, ধানমন্ডি, ঢাকা ১২০৫। পণ্যের বিবরণ', 60, 60, {
+          width: 200,
+          align: 'justify',
+        }),
       { compress: false },
     );
     const line = popplerImage(pdf, { dpi: 72 });

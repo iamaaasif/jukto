@@ -262,7 +262,7 @@ function putFonts(state: State, { font, newObject, out, putStream }: PutFont): v
   state.written = true;
   // jsPDF lists each font as `/<id> <objectNumber> 0 R`. The names used on the
   // pages are not in its table, so they follow the first Jukto font's number.
-  const own = state.anyFont === font ? names[0]?.split(' ')[1] : state.anyFont?.objectNumber;
+  const own = state.anyFont === font ? names[0]?.split(' ')[1] : `${state.anyFont?.objectNumber}`.split(' ')[0];
   if (own === undefined) return;
   font.objectNumber = [own, ...names].join(' 0 R ');
   font.isAlreadyPutted = true;

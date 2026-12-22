@@ -80,7 +80,8 @@ export function writeLine<F extends WriterFont>(
     pieces.forEach((piece, i) => {
       const target = targets[i] as number;
       const own = round((font.advance((piece.parts[0] as { gid: number }).gid) * 1000) / font.unitsPerEm);
-      const reach = Math.max(0, round((targets[i + 1] ?? pen) - target));
+      // Never 0: pdf.js does not see such a glyph and adds a space after it.
+      const reach = Math.max(1, round((targets[i + 1] ?? pen) - target));
       const { resource, cid } = usage.code(piece.parts, piece.text, widthOf(font, piece, own, reach), own);
       const { width } = (usage.resources[resource] as ReadonlyMap<number, CidEntry>).get(cid) as CidEntry;
       const key = keyOf(font, resource);

@@ -11,6 +11,18 @@ export function tableTags(font: Uint8Array): Set<string> {
   return tags;
 }
 
+/** The bytes of one table in a single-face font file. */
+export function tableOf(font: Uint8Array, tag: string): Uint8Array | undefined {
+  const view = viewOf(font);
+  for (let i = 0; i < view.getUint16(4); i++) {
+    const record = 12 + i * 16;
+    if (String.fromCharCode(...font.subarray(record, record + 4)) !== tag) continue;
+    const start = view.getUint32(record + 8);
+    return font.slice(start, start + view.getUint32(record + 12));
+  }
+  return undefined;
+}
+
 /** Copies one face of a `.ttc` into a file of its own; other files pass through. */
 export function extractFace(bytes: Uint8Array, index: number): Uint8Array {
   if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'ttcf') return bytes;

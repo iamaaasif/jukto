@@ -66,31 +66,32 @@ const tidy = (text: string): string =>
     .filter(Boolean)
     .join('\n');
 
-/** `pdftotext` in reading order, the way viewers built on poppler copy text. */
-export const popplerText = (pdf: Uint8Array): string =>
-  withFile(pdf, (path) => tidy(execFileSync('pdftotext', ['-enc', 'UTF-8', path, '-'], { encoding: 'utf8' })));
+const run = (tool: string, args: string[]): string =>
+  execFileSync(tool, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
 
-export const mupdfText = (pdf: Uint8Array): string =>
-  withFile(pdf, (path) =>
-    tidy(
-      execFileSync('mutool', ['draw', '-q', '-F', 'txt', path], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }),
-    ),
-  );
+/** `pdftotext` in reading order, the way viewers built on poppler copy text. */
+export const popplerPages = (pdf: Uint8Array): string[] =>
+  withFile(pdf, (path) => run('pdftotext', ['-enc', 'UTF-8', path, '-']).split('\f').slice(0, -1).map(tidy));
+
+export const mupdfPages = (pdf: Uint8Array): string[] =>
+  withFile(pdf, (path) => run('mutool', ['draw', '-q', '-F', 'txt', path]).split('\f').slice(0, -1).map(tidy));
 
 /** Text the way a pdf.js viewer copies it. */
-export async function pdfjsText(pdf: Uint8Array): Promise<string> {
+export async function pdfjsPages(pdf: Uint8Array): Promise<string[]> {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const task = pdfjs.getDocument({ data: pdf.slice(), verbosity: 0 });
   const doc = await task.promise;
-  let out = '';
+  const pages: string[] = [];
   for (let n = 1; n <= doc.numPages; n++) {
+    let out = '';
     const content = await (await doc.getPage(n)).getTextContent();
     for (const item of content.items) if ('str' in item) out += item.str + (item.hasEOL ? '\n' : '');
-    out += '\n';
+    pages.push(tidy(out));
   }
   await task.destroy();
-  return tidy(out);
+  return pages;
 }
+
+const whole = (pages: string[]): string => pages.filter(Boolean).join('\n');
+export const popplerText = (pdf: Uint8Array): string => whole(popplerPages(pdf));
+export const pdfjsText = async (pdf: Uint8Array): Promise<string> => whole(await pdfjsPages(pdf));

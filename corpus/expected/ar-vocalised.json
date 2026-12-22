@@ -63,5 +63,5 @@
    ]
   }
  ],
- "operators": "BT\n/J8 18 Tf 0 Tc 0 Tw 100 Tz 0 Ts\n1 0 0 1 40 270 Tm\n[<0001>] TJ\n5.112 Ts\n[<0002>] TJ\n0 Ts\n[<00030004>] TJ\n0.576 Ts\n[<0005>] TJ\n0 Ts\n[<0006>] TJ\n1.728 Ts\n[<0007>] TJ\n0 Ts\n[<00080009>] TJ\n2.718 Ts\n[<000A>] TJ\n0 Ts\n[<000B>] TJ\n1.98 Ts\n[<000C>] TJ\n0 Ts\n[<000D>] TJ\n2.412 Ts\n[<000E>] TJ\n0 Ts\n[<000F>] TJ\n2.124 Ts\n[<0010>] TJ\n0 Ts\nET\nBT\n/J8 18 Tf 0 Tc 0 Tw 100 Tz 0 Ts\n1 0 0 1 75.406 239.346 Tm\n[<0011>] TJ\n3.942 Ts\n[<0012>] TJ\n0 Ts\n[<0013>] TJ\n-0.792 Ts\n[<0014>] TJ\n0 Ts\n[<0015>] TJ\n-4.194 Ts\n[<0016>] TJ\n0 Ts\n[<0017>] TJ\n1.728 Ts\n[<0018>] TJ\n0 Ts\n[<0019>] TJ\n2.25 Ts\n[<001A>] TJ\n0 Ts\n[<001B>] TJ\n4.878 Ts\n[<001C>] TJ\n0 Ts\n[<001D>] TJ\nET\n"
+ "operators": "BT\n/J8 18 Tf 0 Tc 0 Tw 100 Tz 0 Ts\n1 0 0 1 40 270 Tm\n[<000100020003000400050006000700080009>] TJ\nET\nBT\n/J8 18 Tf 0 Tc 0 Tw 100 Tz 0 Ts\n1 0 0 1 75.406 239.346 Tm\n[<000A000B000C000D000E000F0010>] TJ\nET\n"
 }

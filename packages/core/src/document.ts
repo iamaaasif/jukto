@@ -3,7 +3,7 @@ import type { Font, FontHandle } from './fonts/font.ts';
 import { FontUsage } from './pdf/cids.ts';
 import { type PdfObject, resourceObjects, sharedObjects } from './pdf/font-objects.ts';
 import { writeLine } from './pdf/operators.ts';
-import { extractFace } from './subset/sfnt.ts';
+import { extractFace, tableOf } from './subset/sfnt.ts';
 import type { Subsetter } from './subset/subsetter.ts';
 import { addCompositeGlyphs } from './subset/truetype.ts';
 import type { LayoutOptions, LayoutResult, PlacedLine } from './types.ts';
@@ -190,6 +190,7 @@ export class JuktoDocument {
       let file = subsetter
         ? subsetter.subset(font.bytes, font.index, usage.glyphs, font.variable)
         : extractFace(font.bytes, font.index);
+      if (font.format === 'cff') file = tableOf(file, 'CFF ') as Uint8Array;
       let firstComposite = 0;
       let bbox = font.bbox;
       if (usage.composites.length > 0) {

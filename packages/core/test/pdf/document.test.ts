@@ -101,6 +101,11 @@ describe('finalize', () => {
     expect(result.fonts.map((f) => f.key).sort()).toEqual(resources.map((_, i) => (i ? `J2_${i}` : 'J2')));
     const files = new Set(resources.flatMap((r) => r.objects.filter((o) => o.id.endsWith(':file')).map((o) => o.id)));
     expect(files.size).toBe(1);
+    // The bare CFF table. Viewers built on FreeType (poppler, PDFium) take the
+    // CIDs of a CID-keyed font for glyph IDs when it comes in an OpenType file.
+    const file = resources[0]!.objects.find((o) => o.id.endsWith(':file'))!;
+    expect(file.dict).toEqual({ Subtype: 'CIDFontType0C' });
+    expect([...file.stream!.subarray(0, 2)]).toEqual([1, 0]);
     const cid = resources[0]!.objects.find((o) => o.dict.Subtype === 'CIDFontType0');
     expect(cid?.dict).not.toHaveProperty('CIDToGIDMap');
   });
@@ -135,6 +140,14 @@ describe('finalize', () => {
     lockedDoc.drawText('ก', 0, 0, { font: 'locked', size: 10, fontKey: () => 'F' });
     expect((await lockedDoc.finalize())[0]!.objects.find((o) => o.id.endsWith(':file'))!.stream).toEqual(bytes);
     locked.dispose();
+  });
+
+  test('embeds all of a CFF table without subsetting', async () => {
+    const { doc } = draw('ক', { font: 'Noto Sans Bengali OTF' }, { subset: false });
+    const file = (await doc.finalize())[0]!.objects.find((o) => o.id.endsWith(':file'))!.stream!;
+    patchTable(fontBytes('Noto Sans Bengali OTF'), 'CFF ', (v) => {
+      expect(file).toEqual(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+    });
   });
 
   test('returns nothing when nothing was drawn', async () => {

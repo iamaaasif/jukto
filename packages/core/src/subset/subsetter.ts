@@ -30,8 +30,7 @@ const MEMORY_MODE_WRITABLE = 2;
 const FLAGS = 0x1 | 0x2 | 0x40;
 const SET_DROP_TABLES = 3;
 // A PDF viewer positions glyphs by ID, so it needs outlines and metrics only.
-const DROP_ALWAYS = ['GSUB', 'GPOS', 'GDEF', 'BASE', 'JSTF', 'MATH', 'STAT', 'name', 'meta'];
-const DROP_TRUETYPE = [...DROP_ALWAYS, 'cmap', 'post', 'OS/2'];
+const DROP = 'GSUB GPOS GDEF BASE JSTF MATH STAT name meta cmap post OS/2'.split(' ');
 
 /** Typed wrapper around one instance of harfbuzz-subset.wasm. */
 export class Subsetter {
@@ -77,9 +76,8 @@ export class Subsetter {
       const set = x.hb_subset_input_glyph_set(input);
       x.hb_set_add(set, 0);
       for (const gid of glyphs) x.hb_set_add(set, gid);
-      const truetype = !this.#isCff(bytes, index);
       const drop = x.hb_subset_input_set(input, SET_DROP_TABLES);
-      for (const tag of truetype ? DROP_TRUETYPE : DROP_ALWAYS) x.hb_set_add(drop, tagOf(tag));
+      for (const tag of DROP) x.hb_set_add(drop, tagOf(tag));
       x.hb_subset_input_set_flags(input, FLAGS);
       if (variable) x.hb_subset_input_pin_all_axes_to_default(input, face);
       result = x.hb_subset_or_fail(face, input);
@@ -100,11 +98,5 @@ export class Subsetter {
       if (blob) x.hb_blob_destroy(blob);
       x.free(data);
     }
-  }
-
-  #isCff(bytes: Uint8Array, index: number): boolean {
-    if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'ttcf') return tableTags(bytes).has('CFF ');
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    return tableTags(bytes.subarray(view.getUint32(12 + index * 4))).has('CFF ');
   }
 }

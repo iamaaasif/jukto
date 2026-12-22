@@ -48,9 +48,22 @@ describe('left to right, composing', () => {
 });
 
 describe('right to left', () => {
-  test('keeps one character per piece, drawn base first, characters in visual order', () => {
+  test('joins a letter and its marks, with the characters in visual order', () => {
     // بَت: visually ت, then fatha, then ب.
     expect(brief(pieces('بَت', [g(3, 2, 900), g(7, 1, 0, 200, 50), g(5, 0, 800)], { rtl: true }))).toEqual([
+      ['ت', 0, 0, 3],
+      ['\u064eب', 900, 0, '7@200,50', 5],
+    ]);
+  });
+  test('keeps marks without a letter', () => {
+    expect(brief(pieces('\u064eب', [g(5, 1, 800), g(7, 0, 0, 200, 50)], { rtl: true }))).toEqual([
+      ['ب', 0, 0, 5],
+      ['\u064e', 1000, 50, 7],
+    ]);
+  });
+  test('draws letters before their marks when they cannot be joined', () => {
+    const glyphs = [g(3, 2, 900), g(7, 1, 0, 200, 50), g(5, 0, 800)];
+    expect(brief(pieces('بَت', glyphs, { rtl: true, compose: false }))).toEqual([
       ['ت', 0, 0, 3],
       ['\u064e', 900, 0, 5],
       ['ب', 1100, 50, 7],
@@ -60,6 +73,17 @@ describe('right to left', () => {
     // One letter drawn as dots + skeleton.
     expect(brief(pieces('ب', [g(8, 0, 0, 250, -60), g(5, 0, 800)], { rtl: true }))).toEqual([
       ['ب', 0, 0, '8@250,-60', 5],
+    ]);
+  });
+  test('lists the characters of a ligature in visual order, because readers reverse them', () => {
+    expect(brief(pieces('الله', [g(9, 1, 900), g(5, 0, 300)], { rtl: true }))).toEqual([
+      ['هلل', 0, 0, 9],
+      ['ا', 900, 0, 5],
+    ]);
+    // Mark order inside one glyph, and characters outside the BMP.
+    expect(brief(pieces('بَ\u{1e900}', [g(4, 2, 500), g(9, 0, 900)], { rtl: true }))).toEqual([
+      ['\u{1e900}', 0, 0, 4],
+      ['\u064eب', 500, 0, 9],
     ]);
   });
 });

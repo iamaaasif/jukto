@@ -16,11 +16,11 @@ export interface CorpusCase {
   letterSpacing?: number;
   features?: Record<string, boolean>;
   /**
-   * How closely readers can give the text back. `words`: a line mixes
-   * directions, and readers disagree on the order. `poppler-only`: see
-   * docs/decisions/0004.
+   * Set when a line mixes directions: readers then order the words by rules of
+   * their own, so only the characters can be compared. See
+   * docs/decisions/0004-right-to-left-text.md.
    */
-  extraction?: 'words' | 'poppler-only';
+  extraction?: 'characters';
 }
 
 /** [gid, cluster, xAdvance, xOffset, yOffset] */

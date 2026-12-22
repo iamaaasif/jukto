@@ -4,8 +4,8 @@
   "font": ["Noto Naskh Arabic", "Noto Sans"],
   "cases": [
     { "id": "ar-basic", "text": "مرحبا بالعالم\nفاتورة ضريبية مبسطة\nالسلام عليكم ورحمة الله" },
-    { "id": "ar-vocalised", "extraction": "poppler-only", "text": "مُحَمَّدٌ رَسُولٌ\nالْعَرَبِيَّةُ" },
-    { "id": "ar-mixed", "extraction": "words", "text": "رقم الفاتورة: INV-2026-15\nالمبلغ: ١٢٣٫٥٠ ريال\nInvoice total المجموع 450 SAR" },
+    { "id": "ar-vocalised", "text": "مُحَمَّدٌ رَسُولٌ\nالْعَرَبِيَّةُ" },
+    { "id": "ar-mixed", "extraction": "characters", "text": "رقم الفاتورة: INV-2026-15\nالمبلغ: ١٢٣٫٥٠ ريال\nInvoice total المجموع 450 SAR" },
     { "id": "ar-paragraph", "maxWidth": 300, "align": "justify", "text": "شكرا لتسوقكم معنا ونتمنى لكم يوما سعيدا يمكن استبدال البضاعة خلال سبعة أيام من تاريخ الشراء مع إحضار أصل الفاتورة" }
   ]
 }
