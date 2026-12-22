@@ -71,7 +71,7 @@ export function writeLine<F extends WriterFont>(
     const { font } = run;
     const milli = 1000 / font.unitsPerEm;
     const usage = usageOf(font);
-    const pieces = drawablePieces(run, line.text, (parts) => usage.canCompose(parts));
+    const pieces = drawablePieces(run, line.text, () => usage.canCompose());
     const targets = pieces.map((piece) => pen + piece.x * milli);
     let advance = 0;
     for (const glyph of run.glyphs) advance += glyph.xAdvance;
@@ -79,11 +79,9 @@ export function writeLine<F extends WriterFont>(
 
     pieces.forEach((piece, i) => {
       const target = targets[i] as number;
-      const { resource, cid } = usage.code(
-        piece.parts,
-        piece.text,
-        widthOf(font, piece, target, targets[i + 1] ?? pen),
-      );
+      const own = round((font.advance((piece.parts[0] as { gid: number }).gid) * 1000) / font.unitsPerEm);
+      const reach = Math.max(0, round((targets[i + 1] ?? pen) - target));
+      const { resource, cid } = usage.code(piece.parts, piece.text, widthOf(font, piece, own, reach), own);
       const { width } = (usage.resources[resource] as ReadonlyMap<number, CidEntry>).get(cid) as CidEntry;
       const key = keyOf(font, resource);
       if (key !== resourceKey) {
@@ -119,11 +117,9 @@ export function writeLine<F extends WriterFont>(
   return `/Span <</ActualText <FEFF${utf16Hex(line.text)}>>> BDC\n${block}EMC\n`;
 }
 
-/** The width a piece gets in `W`, in 1/1000 em. */
-function widthOf(font: WriterFont, piece: Piece, target: number, next: number): number {
-  const reach = Math.max(0, round(next - target));
+/** The width a piece gets in `W`, in 1/1000 em, given its own one. */
+function widthOf(font: WriterFont, piece: Piece, own: number, reach: number): number {
   if (piece.parts.length > 1) return reach;
-  const own = round((font.advance((piece.parts[0] as { gid: number }).gid) * 1000) / font.unitsPerEm);
   if (SPACES.test(piece.text)) return own;
   // CFF fonts need a resource per width, so small differences become moves.
   return font.format === 'cff' && Math.abs(reach - own) <= CFF_TOLERANCE ? own : reach;

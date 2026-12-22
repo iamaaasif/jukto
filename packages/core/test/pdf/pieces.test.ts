@@ -76,7 +76,7 @@ describe('without composing', () => {
 
 test('falls back for one syllable when it cannot be composed', () => {
   const run = { start: 0, end: 3, rtl: false, glyphs: [g(1, 0), g(2, 0), g(1, 2)] };
-  const list = drawablePieces(run, 'কিক', (parts) => parts.length < 2);
+  const list = drawablePieces(run, 'কিক', () => false);
   expect(brief(list)).toEqual([
     ['ক', 0, 0, 1],
     ['ি', 100, 0, 2],

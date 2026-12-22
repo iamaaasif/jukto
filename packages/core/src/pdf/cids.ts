@@ -42,8 +42,6 @@ export interface FontUsageOptions {
   cidOf?: ((gid: number) => number) | undefined;
 }
 
-const partsKey = (parts: readonly GlyphPart[]): string => parts.map((p) => `${p.gid},${p.x},${p.y}`).join(';');
-
 /** Hands out character IDs for one font in one document. */
 export class FontUsage {
   /** CID tables, one per Type0 font resource. */
@@ -55,7 +53,8 @@ export class FontUsage {
   readonly #codes = new Map<string, CidCode>();
   readonly #remappable: boolean;
   readonly #composable: boolean;
-  readonly #room: number;
+  /** How many composite glyphs the font can still take. */
+  #room: number;
   readonly #cidOf: (gid: number) => number;
 
   constructor(options: FontUsageOptions) {
@@ -65,26 +64,43 @@ export class FontUsage {
     this.#cidOf = options.cidOf ?? ((gid) => gid);
   }
 
-  /** Whether these glyphs can be joined into one. */
-  canCompose(parts: readonly GlyphPart[]): boolean {
-    return this.#composable && (this.composites.length < this.#room || this.#compositeIds.has(partsKey(parts)));
+  /**
+   * Whether these glyphs can be joined into one. `true` sets a place aside, so
+   * the caller has to follow up with {@link code}.
+   */
+  canCompose(): boolean {
+    if (!this.#composable || this.#room <= 0) return false;
+    this.#room--;
+    return true;
   }
 
-  code(parts: readonly GlyphPart[], text: string, width: number): CidCode {
+  /**
+   * @param width The advance to give the glyphs, in 1/1000 em.
+   * @param own The advance a single glyph has in the font.
+   */
+  code(parts: readonly GlyphPart[], text: string, width: number, own = width): CidCode {
     const { gid } = parts[0] as GlyphPart;
     // A CFF glyph can only be drawn under one CID per resource. Missing
     // characters all use glyph 0, so they share one text.
     if (!this.#remappable && gid === 0) text = '\ufffd';
-    const shape = partsKey(parts);
+    const shape = parts.map((p) => `${p.gid},${p.x},${p.y}`).join(';');
     const key = `${shape}|${width}|${text}`;
     let code = this.#codes.get(key);
-    if (!code) {
-      for (const part of parts) this.glyphs.add(part.gid);
-      const composite = parts.length > 1 ? this.#compose(shape, parts, width) : undefined;
-      const entry = { gid, composite, text, width };
-      code = this.#remappable ? this.#append(entry) : this.#place(entry);
-      this.#codes.set(key, code);
+    if (code) {
+      if (parts.length > 1) this.#room++;
+      return code;
     }
+    for (const part of parts) this.glyphs.add(part.gid);
+    let composite: number | undefined;
+    if (parts.length > 1) composite = this.#compose(`${shape}|${width}`, parts, width);
+    else if (width !== own && this.canCompose()) {
+      // The PDF must not state a width that the font file contradicts: PDF/A
+      // forbids it and some readers only look at the font.
+      composite = this.#compose(`${shape}|${width}`, parts, width);
+    }
+    const entry = { gid, composite, text, width };
+    code = this.#remappable ? this.#append(entry) : this.#place(entry);
+    this.#codes.set(key, code);
     return code;
   }
 
@@ -93,7 +109,7 @@ export class FontUsage {
     if (id === undefined) {
       id = this.composites.push({ parts, width }) - 1;
       this.#compositeIds.set(key, id);
-    }
+    } else this.#room++;
     return id;
   }
 

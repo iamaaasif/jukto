@@ -32,11 +32,7 @@ const round = (n: number): number => Math.floor(n + 0.5);
  * the right text and width, whatever HarfBuzz used to build it. Right to left,
  * readers reverse text character by character, so a piece is one character.
  */
-export function drawablePieces(
-  run: PieceRun,
-  text: string,
-  canCompose: (parts: readonly GlyphPart[]) => boolean,
-): Piece[] {
+export function drawablePieces(run: PieceRun, text: string, canCompose: () => boolean): Piece[] {
   const { glyphs, rtl, start, end } = run;
   const pens: number[] = [];
   let pen = 0;
@@ -56,7 +52,7 @@ export function drawablePieces(
       x: round((pens[first + k] as number) - origin + g.xOffset),
       y: g.yOffset,
     }));
-    return canCompose(parts) ? { text: copied, x: origin, y: 0, parts } : undefined;
+    return canCompose() ? { text: copied, x: origin, y: 0, parts } : undefined;
   };
 
   const out: Piece[] = [];

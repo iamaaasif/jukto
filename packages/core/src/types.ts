@@ -40,6 +40,8 @@ export interface ShapeOptions {
   direction?: Direction;
   /** Extra space between clusters, in points. Ignored in joined scripts. */
   letterSpacing?: number;
+  /** Extra width for each space, in points. */
+  wordSpacing?: number;
 }
 
 export type Align = 'left' | 'center' | 'right' | 'justify' | 'start' | 'end';

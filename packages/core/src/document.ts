@@ -66,7 +66,9 @@ const KEY = /^[A-Za-z0-9_.-]+$/;
 /** A subset tag: six letters that depend only on the font and its glyphs. */
 function subsetTag(name: string, usage: FontUsage): string {
   const glyphs = [...usage.glyphs].sort((a, b) => a - b).join();
-  const composites = usage.composites.map((c) => c.parts.map((p) => `${p.gid},${p.x},${p.y}`).join(';')).join('|');
+  const composites = usage.composites
+    .map((c) => `${c.width}:${c.parts.map((p) => `${p.gid},${p.x},${p.y}`).join(';')}`)
+    .join('|');
   let hash = 0x811c9dc5;
   for (const char of `${name}:${glyphs}:${composites}`) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
   let tag = '';

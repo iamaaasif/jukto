@@ -76,7 +76,15 @@ export class Paragraph {
   }
 
   #shape(run: TextRun<Font>): readonly Glyph[] {
-    return this.#shaper.shape(this.#text, run, this.#options.language, this.#options.features);
+    const { language, features, wordSpacing, size } = this.#options;
+    const glyphs = this.#shaper.shape(this.#text, run, language, features);
+    if (wordSpacing === 0) return glyphs;
+    const extra = (wordSpacing * run.font.unitsPerEm) / size;
+    return glyphs.map((g, i) =>
+      isSpace(this.#text.charCodeAt(g.cluster)) && glyphs[i - 1]?.cluster !== g.cluster
+        ? { ...g, xAdvance: g.xAdvance + extra }
+        : g,
+    );
   }
 
   #trimEnd(start: number, end: number): number {

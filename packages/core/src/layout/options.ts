@@ -9,6 +9,7 @@ export interface ResolvedOptions {
   language: string;
   direction: Direction;
   letterSpacing: number;
+  wordSpacing: number;
   maxWidth: number | undefined;
   align: Align;
   justifyLastLine: boolean;
@@ -25,6 +26,7 @@ export function resolveOptions(options: LayoutOptions): ResolvedOptions {
     language = 'und',
     direction = 'auto',
     letterSpacing = 0,
+    wordSpacing = 0,
     maxWidth,
     align = 'start',
     justifyLastLine = false,
@@ -32,6 +34,7 @@ export function resolveOptions(options: LayoutOptions): ResolvedOptions {
   } = options;
   if (!(size > 0 && Number.isFinite(size))) throw bad(`size must be a positive number, got ${size}`);
   if (!Number.isFinite(letterSpacing)) throw bad(`letterSpacing must be a number, got ${letterSpacing}`);
+  if (!Number.isFinite(wordSpacing)) throw bad(`wordSpacing must be a number, got ${wordSpacing}`);
   if (maxWidth !== undefined && !(maxWidth >= 0)) throw bad(`maxWidth must not be negative, got ${maxWidth}`);
   if (lineHeight !== undefined && !(lineHeight > 0 && Number.isFinite(lineHeight))) {
     throw bad(`lineHeight must be a positive number, got ${lineHeight}`);
@@ -50,5 +53,16 @@ export function resolveOptions(options: LayoutOptions): ResolvedOptions {
     settings.set(tag, number);
   }
   const features = [...settings].map(([tag, value]) => ({ tag, value })).sort((a, b) => (a.tag < b.tag ? -1 : 1));
-  return { size, features, language, direction, letterSpacing, maxWidth, align, justifyLastLine, lineHeight };
+  return {
+    size,
+    features,
+    language,
+    direction,
+    letterSpacing,
+    wordSpacing,
+    maxWidth,
+    align,
+    justifyLastLine,
+    lineHeight,
+  };
 }

@@ -25,19 +25,39 @@ describe('TrueType character IDs', () => {
     expect(u.code(parts, 'কু', 700)).toEqual(a);
     const wider = u.code(parts, 'কু', 720);
     expect(wider).not.toEqual(a);
-    expect(u.composites).toEqual([{ parts, width: 700 }]);
+    // One per width, so that the font's own advance equals the PDF's.
+    expect(u.composites).toEqual([
+      { parts, width: 700 },
+      { parts, width: 720 },
+    ]);
     expect(u.resources[0]?.get(a.cid)).toMatchObject({ composite: 0, text: 'কু', width: 700 });
-    expect(u.resources[0]?.get(wider.cid)).toMatchObject({ composite: 0, width: 720 });
+    expect(u.resources[0]?.get(wider.cid)).toMatchObject({ composite: 1, width: 720 });
     expect([...u.glyphs]).toEqual([5, 6]);
   });
 
+  test('copy a glyph whose width differs from the font, for the same reason', () => {
+    const u = usage();
+    u.code(one(5), 'ক', 700, 700);
+    u.code(one(5), 'ক', 650, 700);
+    u.code(one(5), 'খ', 650, 700);
+    expect(u.composites).toEqual([{ parts: one(5), width: 650 }]);
+    expect([1, 2, 3].map((cid) => u.resources[0]?.get(cid)?.composite)).toEqual([undefined, 0, 0]);
+    const locked = new FontUsage({ remappable: true, glyphCount: 9, composable: false });
+    locked.code(one(5), 'ক', 650, 700);
+    expect(locked.composites).toEqual([]);
+  });
+
   test('stop composing when the font has no glyph IDs left', () => {
-    const u = usage(65534);
+    const u = usage(65533);
     const pair = (x: number) => [...one(1), { gid: 2, x, y: 0 }];
-    expect(u.canCompose(pair(1))).toBe(true);
+    expect(u.canCompose()).toBe(true);
+    expect(u.canCompose()).toBe(true);
+    // Two are promised already, and a line is planned before it is written.
+    expect(u.canCompose()).toBe(false);
     u.code(pair(1), 'a', 1);
-    expect(u.canCompose(pair(1))).toBe(true);
-    expect(u.canCompose(pair(2))).toBe(false);
+    u.code(pair(2), 'b', 1);
+    u.code(one(3), 'c', 5, 9);
+    expect(u.composites).toHaveLength(2);
   });
 
   test('start another resource after 65,535 CIDs', () => {
@@ -66,6 +86,6 @@ describe('CFF character IDs', () => {
     expect(u.code(one(0), 'x', 500)).toEqual(u.code(one(0), 'y', 500));
   });
   test('never compose', () => {
-    expect(usage().canCompose([...one(1), ...one(2)])).toBe(false);
+    expect(usage().canCompose()).toBe(false);
   });
 });

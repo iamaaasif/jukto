@@ -4,42 +4,15 @@ import { Subsetter } from '../../src/subset/subsetter.ts';
 import { addCompositeGlyphs } from '../../src/subset/truetype.ts';
 import { HarfBuzz } from '../../src/wasm/harfbuzz.ts';
 import { loadModule } from '../../src/wasm/source.ts';
+import { readTrueType } from '../sfnt-tools.ts';
 
-const parse = (font: Uint8Array) => {
-  const v = new DataView(font.buffer, font.byteOffset, font.byteLength);
-  const t: Record<string, DataView> = {};
-  for (let i = 0; i < v.getUint16(4); i++) {
-    const r = 12 + i * 16;
-    t[String.fromCharCode(...font.subarray(r, r + 4))] = new DataView(
-      font.buffer,
-      font.byteOffset + v.getUint32(r + 8),
-      v.getUint32(r + 12),
-    );
-  }
-  const count = t.maxp!.getUint16(4);
-  const long = t.head!.getInt16(50) === 1;
-  const loca = (g: number) => (long ? t.loca!.getUint32(g * 4) : t.loca!.getUint16(g * 2) * 2);
-  const hMetrics = t.hhea!.getUint16(34);
-  return {
-    t,
-    count,
-    length: (g: number) => loca(g + 1) - loca(g),
-    glyph: (g: number) =>
-      loca(g + 1) > loca(g)
-        ? new DataView(t.glyf!.buffer, t.glyf!.byteOffset + loca(g), loca(g + 1) - loca(g))
-        : undefined,
-    advance: (g: number) => t.hmtx!.getUint16(Math.min(g, hMetrics - 1) * 4),
-    lsb: (g: number) =>
-      g < hMetrics ? t.hmtx!.getInt16(g * 4 + 2) : t.hmtx!.getInt16(hMetrics * 4 + (g - hMetrics) * 2),
-  };
-};
 const subset = async (name: FontName, gids: number[]) =>
   (await Subsetter.create(await loadModule(undefined, 'subset'))).subset(fontBytes(name), 0, gids, false);
 
 describe('addCompositeGlyphs', () => {
   test('appends glyphs that reuse the outlines of their parts', async () => {
     const base = await subset('Noto Sans Bengali', [40, 41]);
-    const before = parse(base);
+    const before = readTrueType(base);
     const { bytes, firstGid } = addCompositeGlyphs(base, [
       {
         parts: [
@@ -50,7 +23,7 @@ describe('addCompositeGlyphs', () => {
       },
       { parts: [{ gid: 41, x: -5, y: 7 }], width: 100 },
     ]);
-    const after = parse(bytes);
+    const after = readTrueType(bytes);
     expect(firstGid).toBe(before.count);
     expect(after.count).toBe(before.count + 2);
     const glyph = after.glyph(firstGid)!;
@@ -77,7 +50,7 @@ describe('addCompositeGlyphs', () => {
   test('scales the width to the units of the font', async () => {
     const base = await subset('Inter', [40]);
     const { bytes, firstGid } = addCompositeGlyphs(base, [{ parts: [{ gid: 40, x: 0, y: 0 }], width: 500 }]);
-    expect(parse(bytes).advance(firstGid)).toBe(1024);
+    expect(readTrueType(bytes).advance(firstGid)).toBe(1024);
   });
 
   test('makes an empty glyph out of empty parts', async () => {
@@ -91,16 +64,16 @@ describe('addCompositeGlyphs', () => {
         width: 260,
       },
     ]);
-    expect(parse(bytes).length(firstGid)).toBe(0);
+    expect(readTrueType(bytes).length(firstGid)).toBe(0);
   });
 
   test('drops tables that list every glyph, so counts always agree', () => {
     const { bytes } = addCompositeGlyphs(fontBytes('Inter'), [{ parts: [{ gid: 40, x: 0, y: 0 }], width: 1 }]);
-    expect(Object.keys(parse(bytes).t).sort()).toEqual(
+    expect(Object.keys(readTrueType(bytes).t).sort()).toEqual(
       expect.arrayContaining(['glyf', 'head', 'hhea', 'hmtx', 'loca', 'maxp']),
     );
     for (const gone of ['gvar', 'fvar', 'HVAR', 'GSUB', 'post', 'cmap'])
-      expect(parse(bytes).t).not.toHaveProperty(gone);
+      expect(readTrueType(bytes).t).not.toHaveProperty(gone);
   });
 
   test('gives HarfBuzz a font it can read back', async () => {

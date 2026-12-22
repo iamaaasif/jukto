@@ -1,7 +1,8 @@
 import type { Jukto } from '@jukto/core';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { readTrueType } from '../packages/core/test/sfnt-tools.ts';
 import { loadCorpus, loadExpected, PAGE } from './support/corpus.ts';
-import { corpusJukto, describeCase } from './support/draw.ts';
+import { corpusJukto, describeCase, fontKey, optionsOf } from './support/draw.ts';
 
 let jukto: Jukto;
 beforeAll(async () => {
@@ -38,4 +39,25 @@ describe('stored glyph runs and operators', () => {
       }
     }
   });
+});
+
+test('the widths in the PDF equal the advances in the embedded fonts', async () => {
+  for (const c of cases) {
+    const doc = jukto.createDocument();
+    doc.drawText(c.text, 0, 0, { ...optionsOf(c), fontKey });
+    for (const { objects, font } of await doc.finalize()) {
+      if (font.format !== 'truetype') continue;
+      const stream = (suffix: string) => objects.find((o) => o.id.endsWith(suffix))!.stream!;
+      const file = readTrueType(stream(':file'));
+      const gids = stream(':gids');
+      const widths = objects.find((o) => o.id.endsWith(':cidfont'))!.dict.W as [number, number[]];
+      expect(widths).toHaveLength(2);
+      const upem = file.t.head!.getUint16(18);
+      widths[1].forEach((width, i) => {
+        const cid = widths[0] + i;
+        const gid = (gids[cid * 2]! << 8) | gids[cid * 2 + 1]!;
+        expect(Math.abs((file.advance(gid) * 1000) / upem - width), `${c.id}, CID ${cid}`).toBeLessThanOrEqual(1);
+      });
+    }
+  }
 });

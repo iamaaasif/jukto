@@ -50,6 +50,15 @@ describe('shape', () => {
     );
   });
 
+  test('wordSpacing widens spaces only', () => {
+    const base = jukto.shape('ক খ গ', { font: 'bn', size: 10 }).width;
+    expect(jukto.shape('ক খ গ', { font: 'bn', size: 10, wordSpacing: 3 }).width).toBeCloseTo(base + 6, 6);
+    expect(jukto.shape('ক খ গ', { font: 'bn', size: 10, wordSpacing: -1 }).width).toBeCloseTo(base - 2, 6);
+    const wide = jukto.layout('ক খ গ', { font: 'bn', size: 10, wordSpacing: 30, maxWidth: base + 6 });
+    expect(wide.lines.map((l) => l.text)).toEqual(['ক', 'খ', 'গ']);
+    expect(() => jukto.shape('ক', { font: 'bn', size: 10, wordSpacing: Number.NaN })).toThrow(/wordSpacing/);
+  });
+
   test('adds letter spacing between clusters, not after the last', () => {
     const base = jukto.shape('ক্ষুদ্র', { font: 'bn', size: 10 }).width;
     expect(jukto.shape('ক্ষুদ্র', { font: 'bn', size: 10, letterSpacing: 2 }).width).toBeCloseTo(base + 2, 6);

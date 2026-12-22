@@ -34,3 +34,33 @@ export function toCollection(fonts: Uint8Array[]): Uint8Array {
   });
   return out.subarray(0, at).slice();
 }
+
+/** The metrics and outlines of a TrueType font, read without HarfBuzz. */
+export const readTrueType = (font: Uint8Array) => {
+  const v = new DataView(font.buffer, font.byteOffset, font.byteLength);
+  const t: Record<string, DataView> = {};
+  for (let i = 0; i < v.getUint16(4); i++) {
+    const r = 12 + i * 16;
+    t[String.fromCharCode(...font.subarray(r, r + 4))] = new DataView(
+      font.buffer,
+      font.byteOffset + v.getUint32(r + 8),
+      v.getUint32(r + 12),
+    );
+  }
+  const count = t.maxp!.getUint16(4);
+  const long = t.head!.getInt16(50) === 1;
+  const loca = (g: number) => (long ? t.loca!.getUint32(g * 4) : t.loca!.getUint16(g * 2) * 2);
+  const hMetrics = t.hhea!.getUint16(34);
+  return {
+    t,
+    count,
+    length: (g: number) => loca(g + 1) - loca(g),
+    glyph: (g: number) =>
+      loca(g + 1) > loca(g)
+        ? new DataView(t.glyf!.buffer, t.glyf!.byteOffset + loca(g), loca(g + 1) - loca(g))
+        : undefined,
+    advance: (g: number) => t.hmtx!.getUint16(Math.min(g, hMetrics - 1) * 4),
+    lsb: (g: number) =>
+      g < hMetrics ? t.hmtx!.getInt16(g * 4 + 2) : t.hmtx!.getInt16(hMetrics * 4 + (g - hMetrics) * 2),
+  };
+};
