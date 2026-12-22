@@ -29,7 +29,9 @@ in other versions of PHP.
 | `pnpm test:fuzz`     | Random texts and damaged fonts; `FUZZ_RUNS=10` runs ten times as many |
 | `pnpm bench`         | Measures speed against the stored baseline                            |
 | `pnpm size`          | Checks the size of the bundles                                        |
+| `pnpm test:examples` | Installs and runs the examples; `pnpm test:php-examples` the PHP ones |
 | `pnpm docs:dev`      | Shows the documentation while you edit it                             |
+| `pnpm test:docs`     | Uses the built documentation in three browsers                        |
 
 ## Where things are
 

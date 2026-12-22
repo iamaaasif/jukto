@@ -19,3 +19,5 @@ Why Jukto works the way it does, and where it differs from the
 | [0012](0012-server-defaults.md)      | The server is closed by default                                           |
 | [0013](0013-dompdf-integration.md)   | dompdf: replace the PDF writer, not only the canvas                       |
 | [0014](0014-golden-tolerance.md)     | Every adapter against one golden image                                    |
+| [0015](0015-one-first-release.md)    | One first release with everything, 0.1.0                                  |
+| [0016](0016-documentation-tests.md)  | Documentation that runs, and what the playground compares                 |
