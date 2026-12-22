@@ -28,8 +28,11 @@ export interface PdfLibPage {
   readonly doc: any;
   /** The dictionary of the page. */
   readonly node: {
+    /** The resources of the page, made if there are none yet. */
     normalizedEntries(): { Font: any };
+    /** Adds a font to the resources. */
     setFontDictionary(name: any, ref: any): void;
+    /** Adds a graphics state, for example for opacity, and returns its name. */
     newExtGState(tag: string, ref: any): any;
   };
   /** Where text without coordinates starts. */

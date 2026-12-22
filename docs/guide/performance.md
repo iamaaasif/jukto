@@ -17,7 +17,7 @@ Measured on a laptop with Node 24 and Noto Sans Bengali:
 | File                   | Compressed      | When                    |
 | ---------------------- | --------------- | ----------------------- |
 | `@jukto/core`          | 39 KB           | With your code          |
-| An adapter             | 2 to 3 KB       | With your code          |
+| An adapter             | 2 to 4 KB       | With your code          |
 | `harfbuzz.wasm`        | 181 KB          | `createJukto()`         |
 | `harfbuzz-subset.wasm` | 277 KB          | First finished document |
 | Your font              | 100 KB and more | When you load it        |

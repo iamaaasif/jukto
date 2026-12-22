@@ -39,12 +39,14 @@ const shows = (font: ItemizeFont, cp: number): boolean =>
   (cp === 0x2011 && font.has(0x2010)) ||
   (cp !== 0x20 && font.has(0x20) && SPACE.test(String.fromCodePoint(cp)));
 
-const showsAll = (font: ItemizeFont, text: string): boolean =>
-  Array.from(text).every((c) => INVISIBLE.test(c) || shows(font, c.codePointAt(0) as number));
+const showsAll = (font: ItemizeFont, codePoints: readonly number[]): boolean =>
+  codePoints.every((cp) => shows(font, cp));
 
-/** Like {@link shows}, for a cluster: HarfBuzz joins a letter and its accent, or takes them apart, as the font needs. */
-const showsCluster = (font: ItemizeFont, text: string): boolean =>
-  showsAll(font, text) || showsAll(font, text.normalize('NFC')) || showsAll(font, text.normalize('NFD'));
+/** The same characters with accents joined to their letters, and taken apart. */
+const otherForms = (codePoints: readonly number[]): number[][] =>
+  ['NFC', 'NFD'].map((form) =>
+    Array.from(String.fromCodePoint(...codePoints).normalize(form), (c) => c.codePointAt(0) as number),
+  );
 
 let bidi: ReturnType<typeof bidiFactory> | undefined;
 
@@ -109,8 +111,13 @@ export function itemize<F extends ItemizeFont>(text: string, fonts: readonly F[]
     // Invisible characters and spaces do not justify a font switch.
     if (previousFont && (visible.length === 0 || (isSpace && shows(previousFont, visible[0] as number))))
       font = previousFont;
-    const cluster = text.slice(start, end);
-    font ??= fonts.find((f) => showsCluster(f, cluster));
+    // HarfBuzz joins a letter and its accent, or takes them apart, as the font needs.
+    let forms: number[][] | undefined;
+    font ??= fonts.find((f) => {
+      if (showsAll(f, visible)) return true;
+      forms ??= otherForms(visible);
+      return forms.some((form) => showsAll(f, form));
+    });
     if (!font) {
       font = fonts.find((f) => shows(f, visible[0] as number)) ?? primary;
       for (const cp of visible) if (!shows(font, cp)) missing.add(cp);
