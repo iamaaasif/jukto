@@ -57,6 +57,10 @@ person or program that produced them alone. If you can read a script that
 `corpus/REVIEWERS.md` lists as not reviewed, reviewing it is a very welcome
 contribution.
 
+When a page no longer looks like its golden image, the tests leave three
+pictures in `.golden-diff`: the page now, the golden image, and the difference
+in red. On GitHub, download them from the failed run as `golden-differences`.
+
 If a change makes stored files differ, explain why in the pull request.
 
 ## Pull requests

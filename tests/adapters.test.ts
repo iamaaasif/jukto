@@ -5,7 +5,7 @@ import { ADAPTERS } from './support/adapters.ts';
 import { type CorpusCase, loadCorpus, loadExpected } from './support/corpus.ts';
 import { corpusJukto } from './support/draw.ts';
 import { hasTool, mupdfPages, pdfjsPages, popplerPages, validityProblems } from './support/extract.ts';
-import { GOLDEN_DPI, hashOf, readGolden, readReviews } from './support/golden.ts';
+import { differencesOf, GOLDEN_DPI, hashOf, readGolden, readReviews } from './support/golden.ts';
 import { skiaImage } from './support/reference.ts';
 import { difference, inkOf, pdfjsImages, popplerImages, stray } from './support/render.ts';
 
@@ -71,24 +71,35 @@ describe.each(Object.keys(ADAPTERS))('every corpus case drawn through %s', (name
   test('looks like the golden images', () => {
     const images = popplerImages(pdf, GOLDEN_DPI);
     expect(images).toHaveLength(cases.length);
+    const differences = differencesOf(name);
+    const wrong: string[] = [];
     images.forEach((image, i) => {
       const { id } = cases[i] as CorpusCase;
       const golden = readGolden(id);
-      expect(golden, `${id} has no golden image; run pnpm golden:update ${id}`).toBeDefined();
-      expect(inkOf(image), id).toBeGreaterThan(100);
-      expect(difference(image, golden as PNG), id).toBeLessThan(0.001);
+      const share = golden ? difference(image, golden) : 1;
+      if (golden && inkOf(image) > 100 && share < 0.001) return;
+      differences.keep(id, image);
+      wrong.push(
+        golden
+          ? `${id}: ${(share * 100).toFixed(2)}% of the ink differs, see .golden-diff`
+          : `${id} has no golden image; run pnpm golden:update ${id}`,
+      );
     });
+    expect(wrong).toEqual([]);
   }, 30_000);
 });
 
 test('pdf.js draws the same shapes as poppler', async () => {
   const images = await pdfjsImages(await drawWith('pdf-lib'), GOLDEN_DPI);
-  const wrong = images
-    .map((image, i) => {
-      const { id } = cases[i] as CorpusCase;
-      return { id, stray: stray(image, readGolden(id) as PNG) };
-    })
-    .filter((r) => r.stray > 0.01);
+  const differences = differencesOf('pdf.js');
+  const wrong: { id: string; stray: number }[] = [];
+  images.forEach((image, i) => {
+    const { id } = cases[i] as CorpusCase;
+    const share = stray(image, readGolden(id) as PNG);
+    if (share <= 0.01) return;
+    differences.keep(id, image);
+    wrong.push({ id, stray: share });
+  });
   expect(wrong).toEqual([]);
 }, 60_000);
 
@@ -98,9 +109,15 @@ test('pdf.js draws the same shapes as poppler', async () => {
 const SKIA_DIFFERS = /^(la-inter|ko-cid|ar-mixed|bn-(conjuncts-)?baloo.*)$/;
 
 test('golden images show what Skia, the text engine of Chrome, draws', () => {
-  const wrong = cases
-    .map((c) => ({ id: c.id, stray: stray(skiaImage(jukto, c, GOLDEN_DPI), readGolden(c.id) as PNG) }))
-    .filter((r) => r.stray > (SKIA_DIFFERS.test(r.id) ? 0.2 : 0.001));
+  const differences = differencesOf('skia');
+  const wrong: { id: string; stray: number }[] = [];
+  for (const c of cases) {
+    const image = skiaImage(jukto, c, GOLDEN_DPI);
+    const share = stray(image, readGolden(c.id) as PNG);
+    if (share <= (SKIA_DIFFERS.test(c.id) ? 0.2 : 0.001)) continue;
+    differences.keep(c.id, image);
+    wrong.push({ id: c.id, stray: share });
+  }
   expect(wrong).toEqual([]);
 }, 60_000);
 

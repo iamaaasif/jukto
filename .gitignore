@@ -9,6 +9,7 @@ test-results
 .tmp
 vendor
 .golden-review
+.golden-diff
 .phpunit.cache
 .corpus-pdfs
 .example-pdfs
