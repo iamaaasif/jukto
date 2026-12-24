@@ -22,13 +22,25 @@ used by the tests, but only shows that the output did not change.
    every library draws now.
 2. Read the text in the images. Look for wrong conjuncts, marks in the wrong
    place, missing or extra signs and dotted circles.
-3. Approve what is right: `pnpm golden:approve --by "Your Name" bn-spike bn-digits`.
-   This writes `corpus/reviews.json`. An approval ends when its image changes.
-4. Update the table above.
+3. Approve what is right, with your name and the names of the cases:
+
+   ```sh
+   bash tools/ci-image/run.sh node --import ./tools/alias.mjs tools/golden.ts approve --by "Your Name" bn-spike bn-digits
+   ```
+
+   This needs Docker and writes `corpus/reviews.json`. It should say that 0
+   images changed. An approval ends when its image changes.
+4. Update the table above. When all cases of a script are approved, also update
+   the tables in `README.md`, `README.bn.md` and `docs/guide/support.md`.
 
 If something is wrong, open an issue with the case name instead.
 
-Images depend on the version of poppler, so create them in the test container:
+## Why in the container
+
+Approving draws the pages again and stores an image that differs. How a page
+looks depends on the version of poppler, so another version on your computer
+could replace the images. The test container always has the same one. Create new
+images there too:
 
 ```sh
 bash tools/ci-image/run.sh node --import ./tools/alias.mjs tools/golden.ts update

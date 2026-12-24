@@ -106,8 +106,8 @@ if (command === 'update' || command === 'approve') {
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Jukto golden images</title>
 <style>body{font:16px/1.5 system-ui;margin:2rem;max-width:80rem}div{display:flex;flex-wrap:wrap;gap:1rem}
 figure{margin:0}img{border:1px solid #999;max-width:100%}small{font-weight:normal}pre{white-space:pre-wrap}</style>
-<h1>Golden images</h1><p>Compare each text with the images. If it reads right, run
-<code>pnpm golden:approve --by "Your Name" ${escapeHtml('<case...>')}</code>.</p>
+<h1>Golden images</h1><p>Compare each text with the images. If it reads right, approve it
+as <code>corpus/REVIEWERS.md</code> describes.</p>
 ${sections.join('\n')}</html>`;
   writeFileSync(new URL('index.html', dir), html);
   console.log(`open ${fileURLToPath(new URL('index.html', dir))}`);
