@@ -4,16 +4,16 @@ A golden image is approved by a person who reads the script, never by the
 person or program that wrote the code. An image without an approval is still
 used by the tests, but only shows that the output did not change.
 
-| Script     | Cases  | Reviewer     |
-| ---------- | ------ | ------------ |
-| Bengali    | `bn-*` | not reviewed |
-| Devanagari | `hi-*` | not reviewed |
-| Tamil      | `ta-*` | not reviewed |
-| Arabic     | `ar-*` | not reviewed |
-| Hebrew     | `he-*` | not reviewed |
-| Thai       | `th-*` | not reviewed |
-| Latin      | `la-*` | not reviewed |
-| Korean     | `ko-*` | not reviewed |
+| Script     | Cases  | Reviewer                     |
+| ---------- | ------ | ---------------------------- |
+| Bengali    | `bn-*` | Abdullah Al Asif, 2026-12-24 |
+| Devanagari | `hi-*` | not reviewed                 |
+| Tamil      | `ta-*` | not reviewed                 |
+| Arabic     | `ar-*` | not reviewed                 |
+| Hebrew     | `he-*` | not reviewed                 |
+| Thai       | `th-*` | not reviewed                 |
+| Latin      | `la-*` | not reviewed                 |
+| Korean     | `ko-*` | not reviewed                 |
 
 ## Reviewing
 

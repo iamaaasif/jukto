@@ -12,7 +12,7 @@ reader finds nothing odd.
 
 | Script             | Tested | Reviewed by a reader |
 | ------------------ | ------ | -------------------- |
-| Bangla             | Yes    | Not yet              |
+| Bangla             | Yes    | Yes                  |
 | Devanagari (Hindi) | Yes    | Not yet              |
 | Tamil              | Yes    | Not yet              |
 | Arabic             | Yes    | Not yet              |

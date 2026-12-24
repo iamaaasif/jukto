@@ -1,1 +1,162 @@
-{}
+{
+  "bn-alphabet": {
+    "sha256": "6d182e6ef7ed9dd5eea59f0728dccf88ee9c5e9a08cc651589030b361906f674",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-baloo": {
+    "sha256": "2cb5e0cc48d74c757d5178af0e3b7bdfbc277d4cba210d0d50af871f2d23b266",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-baloo-da-2-1": {
+    "sha256": "c4a8111666a4fa202803cf73b47a99df97e137688eaff17ae9095cb80d143d39",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-baloo-da-2-2": {
+    "sha256": "ea36ad13f9fb744a25f6f34d9526585d9817aa49a4f544b5ec8b2a20a6474543",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-baloo-da-2-3": {
+    "sha256": "509120633b9b10067fd56271e1489c55333906da7fdc23108633bdb42bb87d33",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-hind-siliguri-1": {
+    "sha256": "d896dda8918d8a4489c7711093dbb7ebdd70154395aafcb10b2dd59783ff9679",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-hind-siliguri-2": {
+    "sha256": "3073376ef4d639cc412c72101d71aa94f213f3fb251ab1c4dcb4ffa04a98051e",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-hind-siliguri-3": {
+    "sha256": "d85c254801bba96eec7d6884f76a162bb5cb138fa72ea5ca20fbd7f3b354f4db",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-noto-sans-bengali-1": {
+    "sha256": "829e5fe6bdad42174144390f25677db03f82da335cbec078c4f18c499db14a81",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-noto-sans-bengali-2": {
+    "sha256": "08f5bfbe5cdaca156abb74eb63b49a63d1a9da30a77a09c5796640341cd67eff",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-noto-sans-bengali-3": {
+    "sha256": "2bea1af9be4c55f80fae15415b75018b6ee0f9c318fe55e418a023961cd5ce99",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-noto-serif-bengali-1": {
+    "sha256": "22b8f79a110617433b239ca13b5c98babd3914fc60f6a6ccf24ffe38c2e9a081",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-noto-serif-bengali-2": {
+    "sha256": "227d98fe73b69f8a3a1088b205778a4b2fb872e97f97e0d11872e4912d86e8e5",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-noto-serif-bengali-3": {
+    "sha256": "b4903d73422317986ca92d2994b755f5acccc0cdaa96452af5dbc9426585de13",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-tiro-bangla-1": {
+    "sha256": "ccd1a7682096aafa9d29628cf0f978de0936df79b221609eb9e9cfa98ba5e360",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-tiro-bangla-2": {
+    "sha256": "92839512f4b3cbd3381888564129cf9175648312bcc6f2ad9c5abe531ff36d23",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-conjuncts-tiro-bangla-3": {
+    "sha256": "f6eb9df79bd37dd8cacde7d3cea9c46d7bb644f4b7f2448a9ca272ceb87eaebd",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-digits": {
+    "sha256": "f9bd15627c8e6aabe3983b9708fcfe70e56fe4466bba9f9a2c18e37dd315295e",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-hind": {
+    "sha256": "27116942ecba12d8c13e8ed219ee2bc3ff72cf4bd0d227c40ae62e8c5ebd58ef",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-invoice": {
+    "sha256": "1107d0b048c742fcc2e05fe28fdea621e0d5598d23cc2dad4c05890178f1aa42",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-joiners": {
+    "sha256": "5faf70b863c0f515994a2bd9a514ff420dc1e3945a7126d336bf480e618e199b",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-lab": {
+    "sha256": "3734af1aaeaac325fb31f792b80cea7ae2aacc3ec91a825ab2c2215354bb2b31",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-mixed": {
+    "sha256": "5063ca10e2149cab855a16434998e667d0685fac3cc646db1ce13390156d7e25",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-news": {
+    "sha256": "e21e79437fcdab986329f096a91105ae18b741b8b0b7a909d2490b84d45467c6",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-otf": {
+    "sha256": "b1073aa8d643939ba6a6c8587bed13e1d1a428f29dbc24fe0a125830ce38d6cf",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-phala-reph": {
+    "sha256": "7953475879e4f110415a183dc1ee71790abc5fc6c7ed7633e9ceb0b8d2c5eaed",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-result": {
+    "sha256": "2526afaa527479dec2b0e24f9d353859f09e22687129e9cc194c506489b7bd14",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-serif": {
+    "sha256": "9efc6190451e7c5a2680e3593918876b8098aa1a6736c8525a3d5ac20ef2c50f",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-spacing": {
+    "sha256": "cb37ffe641561ef4c0dd985e4ad5fd0c46a3292948158fbc3ea596293b4578d0",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-spike": {
+    "sha256": "6c77457efe7389661e5ad1d0ea317a95e6f18f81f6f5770ce8979e4c16b2b149",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-tiro": {
+    "sha256": "86b97be14a88a640fd580fd2c303624c7f6732578a2c883941ea366b64222ab0",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  },
+  "bn-vowels": {
+    "sha256": "6a2dd021e165bcb4984e564e51c848233ab4106f7ff881d6ffc6ab4a1c875163",
+    "reviewer": "Abdullah Al Asif",
+    "date": "2026-12-24"
+  }
+}

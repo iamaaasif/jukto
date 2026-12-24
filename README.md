@@ -102,7 +102,7 @@ and Safari. PHP 8.1 to 8.6, with FFI or with [a small server](packages/server).
 
 | Script             | Tested | Reviewed by a reader |
 | ------------------ | ------ | -------------------- |
-| Bangla             | Yes    | Not yet              |
+| Bangla             | Yes    | Yes                  |
 | Devanagari (Hindi) | Yes    | Not yet              |
 | Tamil              | Yes    | Not yet              |
 | Arabic             | Yes    | Not yet              |
