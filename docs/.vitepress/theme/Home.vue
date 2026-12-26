@@ -60,7 +60,6 @@ figure {
   margin: 0;
 }
 .word {
-  position: relative;
   height: var(--word);
 }
 .word :deep(svg) {
@@ -72,23 +71,8 @@ figure {
 .broken .word {
   color: var(--jukto-wrong);
 }
-.joined {
-  flex: 1;
-  /* A flex item may not be narrower than the word. */
-  min-width: min-content;
-}
 .joined .word {
   color: var(--vp-c-brand-1);
-}
-/* The headline stroke of the word goes on to the edge of the window. */
-.joined .word::after {
-  content: '';
-  position: absolute;
-  top: 28%;
-  left: 1rem;
-  width: 100vw;
-  height: 5.26%;
-  background: currentColor;
 }
 figcaption {
   margin-top: 0.25rem;
