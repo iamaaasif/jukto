@@ -511,17 +511,17 @@ Work through the milestones in order; each one ends with its exit check passing 
 
 ## Risks and open problems
 
-| Risk                                               | Effect                                                | Plan                                                                                                                                           |
-| -------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| pdf.js text extraction stays imperfect             | Copy and search wrong in Firefox and many web viewers | Work through the ordered fixes in “PDF writing”; if still failing, upstream issue and pull request to pdf.js, and document it                  |
-| jsPDF internal APIs change in a minor release      | Plugin breaks                                         | Narrow peer range, a CI job against jsPDF’s latest release weekly, use only published events where possible                                    |
-| harfbuzzjs `HB_TINY` build lacks a needed function | Missing feature                                       | Check needs in M1; if blocked, build a custom HarfBuzz WebAssembly with Emscripten in-repo and document the build                              |
-| Bundle size (179 KB + 275 KB gzipped WebAssembly)  | Slower pages in browsers                              | Lazy subset loading, `subset: false` option, size budgets in CI                                                                                |
-| CFF fonts and duplicate resources                  | Larger files, edge-case bugs                          | Dedicated corpus cases with one `.otf` font; test in Acrobat manually before 1.0                                                               |
-| PHP hosts without FFI                              | dompdf users on shared hosting cannot use FFI mode    | Server mode; document a 1.x pure-PHP shaper as a goal                                                                                          |
-| dompdf internals change                            | Backend breaks                                        | Visibility checks in tests; peer range pinned to tested minors                                                                                 |
-| Font licences                                      | Legal risk when bundling fonts                        | Only commit SIL OFL fonts; never bundle fonts in published packages; check `fsType`                                                            |
-| Golden images need a native reader                 | Wrong goldens hide bugs                               | Human approval step; Asif for Bangla; recruit reviewers for other scripts before marking them supported                                        |
+| Risk                                               | Effect                                                | Plan                                                                                                                          |
+| -------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| pdf.js text extraction stays imperfect             | Copy and search wrong in Firefox and many web viewers | Work through the ordered fixes in “PDF writing”; if still failing, upstream issue and pull request to pdf.js, and document it |
+| jsPDF internal APIs change in a minor release      | Plugin breaks                                         | Narrow peer range, a CI job against jsPDF’s latest release weekly, use only published events where possible                   |
+| harfbuzzjs `HB_TINY` build lacks a needed function | Missing feature                                       | Check needs in M1; if blocked, build a custom HarfBuzz WebAssembly with Emscripten in-repo and document the build             |
+| Bundle size (179 KB + 275 KB gzipped WebAssembly)  | Slower pages in browsers                              | Lazy subset loading, `subset: false` option, size budgets in CI                                                               |
+| CFF fonts and duplicate resources                  | Larger files, edge-case bugs                          | Dedicated corpus cases with one `.otf` font; test in Acrobat manually before 1.0                                              |
+| PHP hosts without FFI                              | dompdf users on shared hosting cannot use FFI mode    | Server mode; document a 1.x pure-PHP shaper as a goal                                                                         |
+| dompdf internals change                            | Backend breaks                                        | Visibility checks in tests; peer range pinned to tested minors                                                                |
+| Font licences                                      | Legal risk when bundling fonts                        | Only commit SIL OFL fonts; never bundle fonts in published packages; check `fsType`                                           |
+| Golden images need a native reader                 | Wrong goldens hide bugs                               | Human approval step; Asif for Bangla; recruit reviewers for other scripts before marking them supported                       |
 
 ## Working rules for the implementing Claude
 
