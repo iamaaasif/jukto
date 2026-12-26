@@ -137,6 +137,9 @@ export function addCompositeGlyphs(
 
   const added: Uint8Array[] = [];
   let end = (offsets[firstGid] as number) + ((offsets[firstGid] as number) & 1);
+  // Tables are padded to four bytes, and some fonts leave that out of the length.
+  // Anything more is damage, and would reserve up to 4 GB.
+  if (end > glyf.length + 4) throw new RangeError('The outlines end after their table');
   offsets[firstGid] = end;
   let mostParts = maxp.getUint16(28);
   composites.forEach(({ parts, width }, i) => {

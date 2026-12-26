@@ -279,6 +279,21 @@ test('says which font is damaged when its outlines cannot be read', async () => 
   own.dispose();
 });
 
+test('does not fill the memory for outlines that are not there', async () => {
+  const own = await createJukto();
+  // The last outline is said to end at 64 MB; the table has 160 KB.
+  const bytes = patchTable(fontBytes('Noto Sans Bengali'), 'loca', (loca) => {
+    loca.setUint32(loca.byteLength - 4, 0x4000000);
+  });
+  own.registerFont('Endless', bytes);
+  const doc = own.createDocument({ subset: false });
+  doc.drawText('ক্ষুদ্র', 0, 0, { font: 'Endless', size: 10, fontKey: () => 'F' });
+  await expect(doc.finalize()).rejects.toThrow(
+    expect.objectContaining({ code: 'FONT_INVALID', message: expect.stringContaining('"Endless"') }),
+  );
+  own.dispose();
+});
+
 test('warns once about every character that shows as an empty box', async () => {
   const warnings: string[] = [];
   const own = await createJukto({ onWarning: (message) => warnings.push(message) });
