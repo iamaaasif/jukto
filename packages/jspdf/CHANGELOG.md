@@ -1,5 +1,12 @@
 # @jukto/jspdf
 
+## 0.1.1
+
+### Patch Changes
+
+- a14df19: Encrypted PDFs: the name of the font's character collection could not be read
+  in about one of 20 files. The text itself was not affected.
+
 ## 0.1.0
 
 ### Minor Changes

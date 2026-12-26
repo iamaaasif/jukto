@@ -1,6 +1,6 @@
 {
   "name": "@jukto/pdf-lib",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Draw Bangla and other complex scripts with pdf-lib so they look right and copy right.",
   "keywords": [
     "pdf",
