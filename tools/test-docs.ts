@@ -96,7 +96,12 @@ async function check(type: BrowserType): Promise<void> {
 
     for (const path of pages) {
       await page.goto(origin + path, { waitUntil: 'load' });
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await page.evaluate(() => {
+        // Safari before version 16 does not know `overflow: clip`.
+        for (const element of document.querySelectorAll<HTMLElement>('*'))
+          if (getComputedStyle(element).overflowX === 'clip') element.style.overflowX = 'visible';
+        return document.documentElement.scrollWidth - window.innerWidth;
+      });
       assert.ok(overflow <= 0, `${path} is wider than the window`);
     }
 
