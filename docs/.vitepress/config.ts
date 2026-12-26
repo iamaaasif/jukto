@@ -1,6 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitepress';
 
+// Sites that show a preview of a link need the picture's whole address.
+const PREVIEW = 'https://iamaaasif.github.io/jukto/link-preview.png';
+
 const guide = [
   {
     text: 'Start here',
@@ -60,6 +63,17 @@ export default defineConfig({
   srcExclude: ['decisions/**', 'spike/**', 'launch/**', 'JUKTO_IMPLEMENTATION_PLAN.md'],
   cleanUrls: true,
   lastUpdated: false,
+  transformHead: ({ title, description }) => [
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Jukto' }],
+    ['meta', { property: 'og:title', content: title }],
+    ['meta', { property: 'og:description', content: description }],
+    ['meta', { property: 'og:image', content: PREVIEW }],
+    ['meta', { property: 'og:image:width', content: '1464' }],
+    ['meta', { property: 'og:image:height', content: '768' }],
+    ['meta', { property: 'og:image:alt', content: 'The same Bangla invoice by jsPDF alone and with Jukto' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+  ],
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/why', activeMatch: '/guide/' },

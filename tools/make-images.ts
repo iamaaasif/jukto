@@ -113,3 +113,13 @@ for (const [i, joined] of [false, true].entries()) {
 }
 writeFileSync('docs/public/before-after.png', canvas.toBuffer('image/png'));
 console.log('docs/public/before-after.png');
+
+// The same picture for shared links. Social sites cut the sides off pictures
+// wider than 1.91 to 1, so this one has more room above and below.
+const preview = createCanvas(canvas.width, 768);
+const area = preview.getContext('2d');
+area.fillStyle = '#EEF0FA';
+area.fillRect(0, 0, preview.width, preview.height);
+area.drawImage(canvas, 0, (preview.height - canvas.height) / 2);
+writeFileSync('docs/public/link-preview.png', preview.toBuffer('image/png'));
+console.log('docs/public/link-preview.png');
