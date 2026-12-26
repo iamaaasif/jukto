@@ -10,9 +10,13 @@ Nothing in this list has been done by the workflows or by whoever wrote them.
 1. **Names.** Check that the npm organisation `jukto` and the Packagist vendor
    `jukto` are still free, and create them. If they are taken, stop: the name
    is in every package.
-2. **GitHub.** Create the organisation `jukto` with the repositories `jukto`
-   and `dompdf` (empty) and push this repository to `main`.
-3. **Settings of `jukto/jukto`.**
+2. **GitHub.** The name `jukto` belongs to somebody else there, so this
+   repository is `iamaaasif/jukto`. Until the settings below are made, nothing
+   can be published: `release.yml`, `docs.yml` and `scorecard.yml` only run in
+   `jukto/jukto`. Then put the final address there, and choose the names in
+   `docker.yml` (server image) and `php-split.yml` (an empty repository for the
+   PHP package), which still use `jukto/`.
+3. **Settings of the repository.**
    - Actions → General: allow GitHub Actions to create pull requests.
    - Environments: create `release`, with the maintainer as required reviewer
      and `main` as the only branch.
@@ -23,14 +27,14 @@ Nothing in this list has been done by the workflows or by whoever wrote them.
      no force pushes. Rules for tags `v*`: no changes, no deletion.
    - `.github/CODEOWNERS`: put in the maintainer's name.
 4. **PHP package.** Create a GitHub App with write access to the contents of
-   `jukto/dompdf` only. In the environment `release`, set the variable
+   the repository for the PHP package only. In the environment `release`, set the variable
    `SPLIT_APP_ID` and the secret `SPLIT_APP_KEY`. After the first release, add
    the repository on Packagist and turn on its webhook.
 5. **npm.** Trusted publishing can only be set up for packages that exist.
    Publish `0.0.1` of each package by hand, with two-factor authentication:
    `pnpm build && pnpm -r --filter './packages/*' publish --no-provenance`,
    after setting that version. Then, on npmjs.com, add for each package the
-   trusted publisher `jukto/jukto`, workflow `release.yml`, environment
+   trusted publisher `iamaaasif/jukto`, workflow `release.yml`, environment
    `release`, and forbid publishing with tokens.
 
 ## Every release

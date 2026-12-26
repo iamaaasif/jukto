@@ -3,13 +3,17 @@
 Bangla and other complex scripts in PDFs, drawn and copied correctly, for
 **pdf-lib**, **jsPDF**, **PDFKit** and **dompdf**.
 
-[![CI](https://github.com/jukto/jukto/actions/workflows/ci.yml/badge.svg)](https://github.com/jukto/jukto/actions/workflows/ci.yml)
+[![CI](https://github.com/iamaaasif/jukto/actions/workflows/ci.yml/badge.svg)](https://github.com/iamaaasif/jukto/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@jukto/core)](https://www.npmjs.com/package/@jukto/core)
-[![size](https://img.shields.io/bundlejs/size/@jukto/core)](https://jukto.github.io/jukto/guide/performance)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jukto/jukto/badge)](https://scorecard.dev/viewer/?uri=github.com/jukto/jukto)
+[![size](https://img.shields.io/bundlejs/size/@jukto/core)](https://iamaaasif.github.io/jukto/guide/performance)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/iamaaasif/jukto/badge)](https://scorecard.dev/viewer/?uri=github.com/iamaaasif/jukto)
 [![licence](https://img.shields.io/badge/licence-MIT-27348b)](LICENSE)
 
 [বাংলায় পড়ুন](README.bn.md)
+
+> **Not released yet.** The packages are not on npm or Packagist, so the install
+> commands below do not work yet, and the documentation site is not online. Read
+> [the guides in this repository](docs/guide) until then.
 
 ![The same invoice made by jsPDF alone, with loose letters, and by jsPDF with Jukto, with the letters joined](docs/public/before-after.png)
 
@@ -18,9 +22,9 @@ one letter after the other; Bangla needs them joined. Jukto does that with
 HarfBuzz, the engine in Chrome and Firefox, and makes sure that the text can be
 searched and copied afterwards.
 
-[Playground](https://jukto.github.io/jukto/playground) ·
-[Documentation](https://jukto.github.io/jukto/) ·
-[Why your Bangla PDF is broken](https://jukto.github.io/jukto/guide/why)
+[Playground](https://iamaaasif.github.io/jukto/playground) ·
+[Documentation](https://iamaaasif.github.io/jukto/) ·
+[Why your Bangla PDF is broken](https://iamaaasif.github.io/jukto/guide/why)
 
 ## Quick start
 
@@ -116,7 +120,7 @@ text engine, and that three PDF readers copy the original text. "Reviewed"
 means that a person who reads the script has checked the images. If you can
 read one of them, [half an hour of your time](corpus/REVIEWERS.md) helps a lot.
 
-[Known limits](https://jukto.github.io/jukto/guide/support#known-limits)
+[Known limits](https://iamaaasif.github.io/jukto/guide/support#known-limits)
 
 ## Contributing
 
