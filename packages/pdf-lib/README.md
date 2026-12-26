@@ -22,4 +22,4 @@ text.drawText(pdf.addPage(), 'ক্ষুদ্র উদ্যোক্তা�
 await writeFile('invoice.pdf', await text.save());
 ```
 
-[Guide](https://jukto.github.io/jukto/guide/pdf-lib) · [API](https://jukto.github.io/jukto/api/@jukto/pdf-lib) · MIT
+[Guide](https://iamaaasif.github.io/jukto/guide/pdf-lib) · [API](https://iamaaasif.github.io/jukto/api/@jukto/pdf-lib) · MIT

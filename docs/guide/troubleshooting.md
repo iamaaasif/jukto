@@ -51,7 +51,7 @@ await applyJukto(jsPDF, jukto);
 Try another reader first. Readers guess spaces and lines from positions, and
 some guess badly. Known cases are in
 [known limits](./support#known-limits). If yours is not there, please
-[report it](https://github.com/jukto/jukto/issues) with the text, the font and
+[report it](https://github.com/iamaaasif/jukto/issues) with the text, the font and
 the name of the reader.
 
 ## Uneven spaces with `html()` in jsPDF

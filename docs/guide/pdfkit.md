@@ -75,4 +75,4 @@ doc.font(['Arabic', 'Latin']).text('Jukto: شكرا لزيارتكم', { align: 
   (`CIDSet`), which Jukto does not write. Later versions of PDF/A do not need it.
 
 An exam result served by Express is in
-[examples/express-pdfkit](https://github.com/jukto/jukto/tree/main/examples/express-pdfkit).
+[examples/express-pdfkit](https://github.com/iamaaasif/jukto/tree/main/examples/express-pdfkit).
