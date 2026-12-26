@@ -67,7 +67,7 @@ export default defineConfig({
       { text: 'API', link: '/api/@jukto/core', activeMatch: '/api/' },
     ],
     sidebar: { '/guide/': guide, '/api/': api },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/jukto/jukto' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/iamaaasif/jukto' }],
     // Searches in the browser; nothing is sent anywhere.
     search: { provider: 'local' },
     outline: { level: [2, 3] },

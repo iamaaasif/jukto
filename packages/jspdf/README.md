@@ -22,4 +22,4 @@ doc.text('ক্ষুদ্র উদ্যোক্তার চালান',
 doc.save('invoice.pdf');
 ```
 
-[Guide](https://jukto.github.io/jukto/guide/jspdf) · [API](https://jukto.github.io/jukto/api/@jukto/jspdf) · MIT
+[Guide](https://iamaaasif.github.io/jukto/guide/jspdf) · [API](https://iamaaasif.github.io/jukto/api/@jukto/jspdf) · MIT

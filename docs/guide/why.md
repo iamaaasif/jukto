@@ -66,7 +66,7 @@ Your library still makes the document. Jukto only takes over the text.
 
 ## How we know that it works
 
-Every case in the [test corpus](https://github.com/jukto/jukto/tree/main/corpus)
+Every case in the [test corpus](https://github.com/iamaaasif/jukto/tree/main/corpus)
 is drawn by each library in each version we support. The tests compare the
 result pixel by pixel with a stored image, and read the text back with three
 independent PDF readers: poppler, pdf.js and MuPDF. See

@@ -21,4 +21,4 @@ doc.font('NotoSansBengali-Regular.ttf').text('পরীক্ষার ফলা
 doc.end();
 ```
 
-[Guide](https://jukto.github.io/jukto/guide/pdfkit) · [API](https://jukto.github.io/jukto/api/@jukto/pdfkit) · MIT
+[Guide](https://iamaaasif.github.io/jukto/guide/pdfkit) · [API](https://iamaaasif.github.io/jukto/api/@jukto/pdfkit) · MIT

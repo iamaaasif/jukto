@@ -22,7 +22,7 @@ reader finds nothing odd.
 | Latin              | Yes    | Not yet              |
 
 Can you read one of them? A review takes about half an hour:
-[how to review](https://github.com/jukto/jukto/blob/main/corpus/REVIEWERS.md).
+[how to review](https://github.com/iamaaasif/jukto/blob/main/corpus/REVIEWERS.md).
 
 ## Libraries and runtimes
 

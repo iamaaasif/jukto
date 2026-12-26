@@ -57,7 +57,7 @@ export default {
 };
 ```
 
-[examples/nextjs-receipt](https://github.com/jukto/jukto/tree/main/examples/nextjs-receipt)
+[examples/nextjs-receipt](https://github.com/iamaaasif/jukto/tree/main/examples/nextjs-receipt)
 is a complete one.
 
 ## Cloudflare Workers
@@ -75,7 +75,7 @@ import subsetWasm from '@jukto/core/harfbuzz-subset.wasm';
 const jukto = await createJukto({ wasm, subsetWasm });
 ```
 
-[examples/cloudflare-worker](https://github.com/jukto/jukto/tree/main/examples/cloudflare-worker)
+[examples/cloudflare-worker](https://github.com/iamaaasif/jukto/tree/main/examples/cloudflare-worker)
 also shows how to import a font.
 
 ## Deno
