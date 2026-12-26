@@ -15,7 +15,8 @@
       "!php",
       "!**/fixtures",
       "!**/*.svg",
-      "!docs/api"
+      "!docs/api",
+      "!.changeset/*.md"
     ]
   },
   "formatter": {

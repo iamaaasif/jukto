@@ -222,6 +222,22 @@ describe('right-to-left paragraphs', () => {
   });
 });
 
+// Encrypted bytes can be anything. A reader takes a carriage return in a string
+// for a line feed, so it has to be written as \r. The file ID changes the bytes.
+test('strings of the fonts can be decrypted whatever the file ID is', () => {
+  let escaped = 0;
+  for (let id = 0; id < 100; id++) {
+    const doc = start({ encryption: { userPassword: '', ownerPassword: 'x', userPermissions: ['print'] } });
+    doc.setFileId(id.toString(16).padStart(32, '0'));
+    doc.text('ক্ষুদ্র', 20, 20);
+    const file = Buffer.from(bytesOf(doc)).toString('latin1');
+    const [strings] = file.slice(file.indexOf('/CIDSystemInfo')).split('/Supplement');
+    expect(strings, `file ID ${id}`).not.toContain('\r');
+    if (strings!.includes('\\r')) escaped++;
+  }
+  expect(escaped).toBeGreaterThan(0);
+});
+
 test('strings of the fonts are encrypted like the rest', async () => {
   const doc = start({ encryption: { userPassword: '', ownerPassword: 'x', userPermissions: ['print'] } });
   doc.text('ক্ষুদ্র', 20, 20);

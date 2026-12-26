@@ -278,7 +278,8 @@ function putFonts(
       const encrypt = getEncryptor(number);
       const write = (value: PdfValue): string =>
         serializePdfValue(
-          mapText(value, (text) => pdfEscape(encrypt(text))),
+          // jsPDF leaves carriage returns alone, but readers take them for line feeds.
+          mapText(value, (text) => pdfEscape(encrypt(text)).replaceAll('\r', '\\r')),
           reference,
         );
       if (object.stream) {
