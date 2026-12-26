@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'jukto/jukto'
+    if: github.repository == 'iamaaasif/jukto'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

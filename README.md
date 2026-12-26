@@ -12,8 +12,7 @@ Bangla and other complex scripts in PDFs, drawn and copied correctly, for
 [বাংলায় পড়ুন](README.bn.md)
 
 > **Not released yet.** The packages are not on npm or Packagist, so the install
-> commands below do not work yet, and the documentation site is not online. Read
-> [the guides in this repository](docs/guide) until then.
+> commands below do not work yet. The playground and the documentation are online.
 
 ![The same invoice made by jsPDF alone, with loose letters, and by jsPDF with Jukto, with the letters joined](docs/public/before-after.png)
 
