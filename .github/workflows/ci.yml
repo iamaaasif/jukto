@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-  # release.yml runs it for the commit it publishes, and starts it for the pull
-  # request it makes: GitHub starts nothing for those by itself.
+  # release.yml runs it for the commit it publishes, version-checks.yml for the
+  # pull request that release.yml makes.
   workflow_call:
   workflow_dispatch:
 

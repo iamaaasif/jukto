@@ -1,0 +1,33 @@
+name: Version checks
+
+# release.yml starts this for the pull request "Version packages". GitHub starts
+# no checks for a pull request that a workflow made, and checks that are started
+# by hand do not count for the rules of main. So this runs them all and reports
+# the result as the status "All checks", which does count.
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  report:
+    needs: checks
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+            -f state="$STATE" -f context="All checks" -f description="Started by release.yml" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ needs.checks.result == 'success' && 'success' || 'failure' }}
