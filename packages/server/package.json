@@ -1,6 +1,6 @@
 {
   "name": "@jukto/server",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Text shaping and font subsetting over HTTP, for PDF writers without HarfBuzz.",
   "keywords": [
     "pdf",
