@@ -6,3 +6,8 @@ allowBuilds:
   esbuild: true
   # Only checks that its binary runs; the binary comes from an optional dependency.
   workerd: false
+overrides:
+  # VitePress 1 asks for a version with known security problems. Remove both
+  # lines once it asks for a newer one; the second keeps Vitest at its own.
+  vitepress>vite: ^6.4.6
+  vitest>vite: ^8.4.5
