@@ -101,6 +101,6 @@ return [
 ```
 
 Call `Jukto::configure()` in a service provider.
-[examples/laravel](https://github.com/jukto/jukto/tree/main/examples/laravel)
+[examples/laravel](https://github.com/iamaaasif/jukto/tree/main/examples/laravel)
 has the provider, a config file, a controller, a view and a test, for both FFI
 and the server.

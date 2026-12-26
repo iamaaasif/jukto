@@ -14,13 +14,13 @@
     "pdf-lib"
   ],
   "license": "MIT",
-  "homepage": "https://jukto.github.io/jukto/",
+  "homepage": "https://iamaaasif.github.io/jukto/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jukto/jukto.git",
+    "url": "git+https://github.com/iamaaasif/jukto.git",
     "directory": "packages/pdf-lib"
   },
-  "bugs": "https://github.com/jukto/jukto/issues",
+  "bugs": "https://github.com/iamaaasif/jukto/issues",
   "type": "module",
   "sideEffects": false,
   "engines": {

@@ -18,4 +18,4 @@ jukto.registerFont('Bangla', await readFile('NotoSansBengali-Regular.ttf'));
 const { width } = jukto.measure('ক্ষুদ্র উদ্যোক্তা', { font: 'Bangla', size: 12 });
 ```
 
-[Guide](https://jukto.github.io/jukto/guide/core) · [API](https://jukto.github.io/jukto/api/@jukto/core) · MIT
+[Guide](https://iamaaasif.github.io/jukto/guide/core) · [API](https://iamaaasif.github.io/jukto/api/@jukto/core) · MIT

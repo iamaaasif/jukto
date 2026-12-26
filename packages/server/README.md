@@ -10,4 +10,4 @@ npx @jukto/server
 It listens on `http://127.0.0.1:8787`. Other machines need a token
 (`JUKTO_TOKEN`).
 
-[Guide](https://jukto.github.io/jukto/guide/server) · [API](https://jukto.github.io/jukto/api/@jukto/server) · MIT
+[Guide](https://iamaaasif.github.io/jukto/guide/server) · [API](https://iamaaasif.github.io/jukto/api/@jukto/server) · MIT

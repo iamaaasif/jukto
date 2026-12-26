@@ -120,4 +120,4 @@ Form fields (AcroForm) use jsPDF's own fonts. Text rendering modes such as
 outlines work; vertical text does not exist in jsPDF.
 
 There is a certificate generator in
-[examples/jspdf-certificate](https://github.com/jukto/jukto/tree/main/examples/jspdf-certificate).
+[examples/jspdf-certificate](https://github.com/iamaaasif/jukto/tree/main/examples/jspdf-certificate).
