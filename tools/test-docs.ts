@@ -35,6 +35,18 @@ const pages = readdirSync(SITE, { recursive: true, encoding: 'utf8' })
   .filter((name) => name.endsWith('.html') && name !== '404.html')
   .map((name) => `/${name.replace(/(index)?\.html$/, '')}`);
 
+// A shared link shows a title and a picture that is part of the site.
+for (const path of pages) {
+  const html = readFileSync(join(SITE, path.endsWith('/') ? `${path}index.html` : `${path}.html`), 'utf8');
+  const tag = (name: string): string =>
+    new RegExp(`<meta property="${name}" content="([^"]*)"`).exec(html)?.[1] ?? assert.fail(`${path} has no ${name}`);
+  assert.notEqual(tag('og:title'), '', `${path} has an empty og:title`);
+  const picture = readFileSync(join(SITE, tag('og:image').replace('https://iamaaasif.github.io/jukto/', '')));
+  // The size stands at the start of a PNG file.
+  assert.equal(tag('og:image:width'), String(picture.readUInt32BE(16)));
+  assert.equal(tag('og:image:height'), String(picture.readUInt32BE(20)));
+}
+
 /** The two sides once they show the given text. */
 async function verdicts(page: Page): Promise<{ alone: string; joined: string }> {
   const read = async (side: string): Promise<string> => page.locator(`section.${side}`).innerText();
