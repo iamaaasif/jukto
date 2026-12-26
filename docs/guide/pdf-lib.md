@@ -92,5 +92,5 @@ await writeFile('paid.pdf', await onForm.save());
 ```
 
 A complete invoice with a table is in
-[examples/pdf-lib-invoice](https://github.com/jukto/jukto/tree/main/examples/pdf-lib-invoice).
+[examples/pdf-lib-invoice](https://github.com/iamaaasif/jukto/tree/main/examples/pdf-lib-invoice).
 All options are in the [API reference](/api/@jukto/pdf-lib).

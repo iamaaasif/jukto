@@ -3,13 +3,16 @@
 PDF-এ বাংলা ও অন্যান্য জটিল লিপি ঠিকভাবে দেখায় এবং ঠিকভাবে কপি হয়।
 **pdf-lib**, **jsPDF**, **PDFKit** ও **dompdf**-এর জন্য।
 
-[![CI](https://github.com/jukto/jukto/actions/workflows/ci.yml/badge.svg)](https://github.com/jukto/jukto/actions/workflows/ci.yml)
+[![CI](https://github.com/iamaaasif/jukto/actions/workflows/ci.yml/badge.svg)](https://github.com/iamaaasif/jukto/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@jukto/core)](https://www.npmjs.com/package/@jukto/core)
-[![size](https://img.shields.io/bundlejs/size/@jukto/core)](https://jukto.github.io/jukto/guide/performance)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jukto/jukto/badge)](https://scorecard.dev/viewer/?uri=github.com/jukto/jukto)
+[![size](https://img.shields.io/bundlejs/size/@jukto/core)](https://iamaaasif.github.io/jukto/guide/performance)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/iamaaasif/jukto/badge)](https://scorecard.dev/viewer/?uri=github.com/iamaaasif/jukto)
 [![licence](https://img.shields.io/badge/licence-MIT-27348b)](LICENSE)
 
 [Read this in English](README.md)
+
+> **এখনো প্রকাশিত হয়নি।** প্যাকেজগুলো এখনো npm বা Packagist-এ নেই, তাই নিচের
+> ইনস্টল কমান্ডগুলো এখনো কাজ করবে না। প্লেগ্রাউন্ড ও ডকুমেন্টেশন অনলাইনে আছে।
 
 ![একই চালান: বাঁয়ে শুধু jsPDF, অক্ষরগুলো ভাঙা; ডানে Jukto-সহ jsPDF, যুক্তাক্ষর ঠিক](docs/public/before-after.png)
 
@@ -17,9 +20,9 @@ PDF-এ বাংলা ও অন্যান্য জটিল লিপি �
 কিন্তু বাংলায় অক্ষর জোড়া লাগে। Jukto সেই কাজটি করে HarfBuzz দিয়ে, যা Chrome ও
 Firefox-ও ব্যবহার করে। PDF থেকে লেখা খোঁজা ও কপি করাও ঠিকভাবে কাজ করে।
 
-[নিজে লিখে দেখুন](https://jukto.github.io/jukto/playground) ·
-[ডকুমেন্টেশন](https://jukto.github.io/jukto/) ·
-[PDF-এ বাংলা ভাঙে কেন](https://jukto.github.io/jukto/guide/why) (ইংরেজিতে)
+[নিজে লিখে দেখুন](https://iamaaasif.github.io/jukto/playground) ·
+[ডকুমেন্টেশন](https://iamaaasif.github.io/jukto/) ·
+[PDF-এ বাংলা ভাঙে কেন](https://iamaaasif.github.io/jukto/guide/why) (ইংরেজিতে)
 
 ## শুরু করুন
 
@@ -116,7 +119,7 @@ Node 22 ও পরের সংস্করণ, Bun, Deno, Cloudflare Workers �
 দিয়েছেন" মানে ওই লিপি পড়তে পারেন এমন একজন মানুষ ছবিগুলো যাচাই করেছেন। আপনি
 এর কোনোটি পড়তে পারলে [আধা ঘণ্টা সময় দিন](corpus/REVIEWERS.md), অনেক উপকার হবে।
 
-[জানা সীমাবদ্ধতা](https://jukto.github.io/jukto/guide/support#known-limits) (ইংরেজিতে)
+[জানা সীমাবদ্ধতা](https://iamaaasif.github.io/jukto/guide/support#known-limits) (ইংরেজিতে)
 
 ## অবদান রাখুন
 

@@ -60,4 +60,4 @@ HTML.
 ## Reporting a problem
 
 Please report security problems privately. See
-[SECURITY.md](https://github.com/jukto/jukto/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/iamaaasif/jukto/blob/main/SECURITY.md).
