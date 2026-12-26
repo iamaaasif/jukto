@@ -12,6 +12,9 @@ updates:
     cooldown: { default-days: 7 }
     groups:
       development: { dependency-type: development, update-types: [minor, patch] }
+    ignore:
+      # TypeDoc, which builds the API pages, does not run with TypeScript 7 yet.
+      - { dependency-name: typescript, update-types: ["version-update:semver-major"] }
   - package-ecosystem: npm
     directories: ["/examples/*"]
     schedule: { interval: monthly }
@@ -26,3 +29,7 @@ updates:
     directories: [/packages/server, /tools/ci-image, /tools/php-image]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+    ignore:
+      # Another Ubuntu brings another poppler, which can change every golden
+      # image. Do that by hand, and have the images reviewed again.
+      - { dependency-name: ubuntu, update-types: ["version-update:semver-major"] }
