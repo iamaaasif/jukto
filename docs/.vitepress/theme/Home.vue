@@ -13,13 +13,14 @@ import joined from './words/joined.svg?raw';
     </p>
     <div class="stage">
       <figure class="broken">
+        <!-- First, or the misspelled word looks like a mistake of this page. -->
+        <figcaption>Wrong: jsPDF alone</figcaption>
         <!-- Made by tools/make-images.ts from real PDFs. -->
         <div class="word" role="img" aria-label="The word ক্ষত্রিয় with loose letters and a visible hasanta" v-html="broken" />
-        <figcaption>What jsPDF draws</figcaption>
       </figure>
       <figure class="joined">
+        <figcaption>Right: jsPDF with Jukto</figcaption>
         <div class="word" role="img" aria-label="The word ক্ষত্রিয় with its letters joined" v-html="joined" />
-        <figcaption>What jsPDF draws with Jukto</figcaption>
       </figure>
     </div>
     <p class="actions">
@@ -60,7 +61,6 @@ figure {
   margin: 0;
 }
 .word {
-  position: relative;
   height: var(--word);
 }
 .word :deep(svg) {
@@ -69,30 +69,15 @@ figure {
   width: auto;
   fill: currentColor;
 }
-.broken .word {
+.broken {
   color: var(--jukto-wrong);
 }
 .joined {
-  flex: 1;
-  /* A flex item may not be narrower than the word. */
-  min-width: min-content;
-}
-.joined .word {
   color: var(--vp-c-brand-1);
 }
-/* The headline stroke of the word goes on to the edge of the window. */
-.joined .word::after {
-  content: '';
-  position: absolute;
-  top: 28%;
-  left: 1rem;
-  width: 100vw;
-  height: 5.26%;
-  background: currentColor;
-}
 figcaption {
-  margin-top: 0.25rem;
-  color: var(--vp-c-text-2);
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
 }
 .actions {
   display: flex;

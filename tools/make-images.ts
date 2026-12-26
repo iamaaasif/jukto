@@ -35,7 +35,7 @@ function save(doc: jsPDF, name: string): string {
 }
 
 // The word of the start page. Its page is cut to the word, with the baseline
-// 0.35 em above the bottom; style.css lines the headline up with 0.62 em.
+// 0.35 em above the bottom.
 const WORD = 'ক্ষত্রিয়';
 const SIZE = 200;
 for (const joined of [false, true]) {
