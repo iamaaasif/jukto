@@ -1,6 +1,6 @@
 {
   "name": "@jukto/pdfkit",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Make PDFKit's text copy correctly, for Bangla and other complex scripts.",
   "keywords": [
     "pdf",
