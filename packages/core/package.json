@@ -1,6 +1,6 @@
 {
   "name": "@jukto/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shape and write Bangla and other complex scripts into PDFs that draw and copy correctly.",
   "keywords": [
     "pdf",

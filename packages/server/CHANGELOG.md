@@ -1,5 +1,14 @@
 # @jukto/server
 
+## 0.1.1
+
+### Patch Changes
+
+- 8144ac4: A damaged TrueType font could take up to 4 GB of memory when it was embedded
+  whole. It is now refused. The same is fixed in `jukto/dompdf`.
+- Updated dependencies [8144ac4]
+  - @jukto/core@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
