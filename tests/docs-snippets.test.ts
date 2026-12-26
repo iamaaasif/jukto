@@ -63,21 +63,6 @@ import { jsPDF } from 'jspdf';
 const base64Font = (await readFile('NotoSansBengali-Regular.ttf')).toString('base64');`,
   server: READ,
   config: '',
-  'readme-pdf-lib': `${READ}
-import { createJukto } from '@jukto/core';
-import { attach } from '@jukto/pdf-lib';
-import { PDFDocument } from 'pdf-lib';
-const pdf = await PDFDocument.create();
-const page = pdf.addPage();`,
-  'readme-jspdf': `${READ}
-import { createJukto } from '@jukto/core';
-import { applyJukto } from '@jukto/jspdf';
-import { jsPDF } from 'jspdf';
-const fontBytes = await readFile('NotoSansBengali-Regular.ttf');`,
-  'readme-pdfkit': `
-import { createJukto } from '@jukto/core';
-import { applyJukto } from '@jukto/pdfkit';
-import PDFDocument from 'pdfkit';`,
 };
 
 /** Blocks that cannot run here, and what covers them instead. */

@@ -55,11 +55,6 @@ for snippet in /work/snippets/*.php; do
   name="$(basename "$snippet")"
   rm -f invoice.pdf
   case "$name" in
-    # Continues code of its README: only the setup is missing.
-    *.readme-dompdf.php)
-      { echo '<?php use Dompdf\Dompdf; use Jukto\Dompdf\Jukto; use Jukto\Dompdf\JuktoCanvas; require "vendor/autoload.php";'
-        cat "$snippet"
-        echo '$dompdf->render(); file_put_contents("invoice.pdf", $dompdf->output());'; } > snippet.php ;;
     # An entry of a configuration array.
     *.entry.php) { echo '<?php return ['; cat "$snippet"; echo '];'; } > snippet.php ;;
     # WordPress itself is replaced by the few functions the plugin calls.
