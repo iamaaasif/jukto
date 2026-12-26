@@ -24,20 +24,29 @@ searched and copied afterwards.
 
 ## Quick start
 
+Each example is a complete program. Put
+[NotoSansBengali-Regular.ttf](fonts/NotoSansBengali-Regular.ttf) next to it, and
+save the JavaScript ones as `.mjs` files.
+
 ### pdf-lib
 
 ```sh
 npm install pdf-lib @jukto/core @jukto/pdf-lib
 ```
 
-<!-- snippet: readme-pdf-lib -->
-
 ```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { createJukto } from '@jukto/core';
+import { attach } from '@jukto/pdf-lib';
+import { PDFDocument } from 'pdf-lib';
+
 const jukto = await createJukto();
 jukto.registerFont('Bangla', await readFile('NotoSansBengali-Regular.ttf'));
+
+const pdf = await PDFDocument.create();
 const text = attach(pdf, jukto);
-text.drawText(page, 'ক্ষুদ্র উদ্যোক্তার চালান', { x: 50, y: 750, size: 24, font: 'Bangla' });
-const bytes = await text.save();
+text.drawText(pdf.addPage(), 'ক্ষুদ্র উদ্যোক্তার চালান', { x: 50, y: 750, size: 24, font: 'Bangla' });
+await writeFile('invoice.pdf', await text.save());
 ```
 
 ### jsPDF
@@ -46,14 +55,21 @@ const bytes = await text.save();
 npm install jspdf @jukto/core @jukto/jspdf
 ```
 
-<!-- snippet: readme-jspdf -->
-
 ```js
+import { createJukto } from '@jukto/core';
+import { applyJukto } from '@jukto/jspdf';
+import { jsPDF } from 'jspdf';
+
+// In a browser, with the font in the site's fonts folder. In Node, use readFile() as above.
+const font = await fetch('/fonts/NotoSansBengali-Regular.ttf');
 const jukto = await createJukto();
-jukto.registerFont('Bangla', fontBytes);
+jukto.registerFont('Bangla', await font.arrayBuffer());
 await applyJukto(jsPDF, jukto);
-const doc = new jsPDF().addJuktoFont('Bangla').setFont('Bangla');
+
+const doc = new jsPDF();
+doc.addJuktoFont('Bangla').setFont('Bangla');
 doc.text('ক্ষুদ্র উদ্যোক্তার চালান', 20, 30);
+doc.save('invoice.pdf');
 ```
 
 ### PDFKit
@@ -62,12 +78,18 @@ doc.text('ক্ষুদ্র উদ্যোক্তার চালান',
 npm install pdfkit @jukto/core @jukto/pdfkit
 ```
 
-<!-- snippet: readme-pdfkit -->
-
 ```js
+import { createWriteStream } from 'node:fs';
+import { createJukto } from '@jukto/core';
+import { applyJukto } from '@jukto/pdfkit';
+import PDFDocument from 'pdfkit';
+
 await applyJukto(PDFDocument, await createJukto());
+
 const doc = new PDFDocument();
+doc.pipe(createWriteStream('invoice.pdf'));
 doc.font('NotoSansBengali-Regular.ttf').text('ক্ষুদ্র উদ্যোক্তার চালান');
+doc.end();
 ```
 
 ### dompdf and Laravel
@@ -76,15 +98,29 @@ doc.font('NotoSansBengali-Regular.ttf').text('ক্ষুদ্র উদ্য
 composer require jukto/dompdf
 ```
 
-<!-- snippet: readme-dompdf -->
-
 ```php
+<?php
+
+use Dompdf\Dompdf;
+use Jukto\Dompdf\Jukto;
+use Jukto\Dompdf\JuktoCanvas;
+
+require 'vendor/autoload.php';
+
 Jukto::configure(['fonts' => ['Bangla' => __DIR__ . '/NotoSansBengali-Regular.ttf']]);
+
 $dompdf = new Dompdf(['pdfBackend' => JuktoCanvas::class]);
 $dompdf->loadHtml('<p style="font-family: Bangla">ক্ষুদ্র উদ্যোক্তার চালান</p>', 'UTF-8');
+$dompdf->render();
+file_put_contents('invoice.pdf', $dompdf->output());
 ```
 
-Complete programs, from a Next.js receipt to a Laravel invoice, are in
+This needs PHP's FFI extension and HarfBuzz (`apt install libharfbuzz0b
+libharfbuzz-subset0`). On a website, PHP also needs `ffi.enable = true` in
+`php.ini`. [The guide](https://iamaaasif.github.io/jukto/guide/dompdf) says when
+not to do that, and how to use a small server instead.
+
+Larger programs, from a Next.js receipt to a Laravel invoice, are in
 [examples](examples).
 
 ## What is supported
