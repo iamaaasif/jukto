@@ -32,4 +32,4 @@ updates:
     ignore:
       # Another Ubuntu brings another poppler, which can change every golden
       # image. Do that by hand, and have the images reviewed again.
-      - { dependency-name: ubuntu, update-types: ["version-update:semver-major"] }
+      - { dependency-name: ubuntu, update-types: ["version-update:semver-major", "version-update:semver-minor"] }

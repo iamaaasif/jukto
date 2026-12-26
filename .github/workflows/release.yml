@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   version:
-    if: github.repository == 'jukto/jukto'
+    if: github.repository == 'iamaaasif/jukto'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -40,7 +40,7 @@ jobs:
           pr-title: Version packages
           commit-message: "chore: version packages"
       - if: steps.changesets.outputs.has-changesets == 'true'
-        run: gh workflow run ci.yml --ref changeset-release/main
+        run: gh workflow run version-checks.yml --ref changeset-release/main
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -83,6 +83,7 @@ jobs:
         with:
           publish-script: pnpm release
           create-github-releases: false
+          push-git-tags: false
       - run: |
           mkdir out
           for package in packages/*/; do (cd "$package" && pnpm pack --pack-destination ../../out); done
@@ -104,15 +105,33 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.new }}
 
+  # Copies php/dompdf, with its history, to a repository of its own, where
+  # Packagist finds it. Tags made there do not start workflows.
   php:
     needs: [version, publish]
-    uses: ./.github/workflows/php-split.yml
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
     permissions:
       contents: read
-    with:
-      version: ${{ needs.version.outputs.new }}
-    secrets:
-      SPLIT_APP_KEY: ${{ secrets.SPLIT_APP_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The key can write to that one repository and to nothing else.
+      - run: |
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key"
+          echo "$HOST" > "$RUNNER_TEMP/hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/hosts"
+          commit="$(git subtree split --prefix=php/dompdf)"
+          git push git@github.com:iamaaasif/jukto-dompdf.git "$commit:refs/heads/main" "$commit:refs/tags/v$VERSION"
+        env:
+          KEY: ${{ secrets.SPLIT_DEPLOY_KEY }}
+          # From https://api.github.com/meta
+          HOST: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          VERSION: ${{ needs.version.outputs.new }}
 
   docker:
     needs: [version, publish]
